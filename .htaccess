@@ -1,0 +1,11 @@
+# Root entry point: send visitors to the landing page.
+DirectoryIndex index.php
+
+# Never serve config, database dumps, tooling or dependency sources.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+<FilesMatch "(\.(sql|md|lock|yml|yaml|dist|sh)|^(composer|package|package-lock)\.json)$">
+    Require all denied
+</FilesMatch>
+RedirectMatch 404 ^/(database|docker|tests|vendor|node_modules)(/|$)
