@@ -99,7 +99,7 @@
                                 </div>
 
                                 <div>
-                                    <i class="fa-solid fa-lock"></i><input type="password" placeholder="New Password" name="user_password" value="<?php if(!empty($row['user_password'] || $row['user_password'] != 0)){ echo $row['user_password']; } else{?> N/A <?php } ?>" required>
+                                    <i class="fa-solid fa-lock"></i><input type="password" placeholder="New password (leave blank to keep)" name="user_password" minlength="8" autocomplete="new-password">
                                     <i class="fa-solid fa-phone"></i><input type="tel" placeholder="Phone Number" name="user_phone_number" value="<?php if(!empty($row['user_phone'] || $row['user_phone'] != 0)){ echo $row['user_phone']; } else{?> N/A <?php } ?>" min="0" required>
                                 </div>
 

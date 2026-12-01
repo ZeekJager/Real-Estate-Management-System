@@ -216,7 +216,7 @@ CREATE TABLE `user_table` (
   `last_name` varchar(100) NOT NULL,
   `user_name` varchar(100) NOT NULL,
   `user_email` varchar(100) NOT NULL,
-  `user_password` varchar(100) NOT NULL,
+  `user_password` varchar(255) NOT NULL,
   `user_phone` int(10) NOT NULL,
   `user_address` varchar(100) NOT NULL,
   `user_national_id` int(20) NOT NULL,
@@ -237,16 +237,16 @@ CREATE TABLE `user_table` (
 --
 
 INSERT INTO `user_table` (`user_id`, `user_image`, `first_name`, `last_name`, `user_name`, `user_email`, `user_password`, `user_phone`, `user_address`, `user_national_id`, `user_chapa_api_key`, `user_online`, `house_sold`, `house_rented`, `house_bought`, `house_rented_from_others`, `total_sales`, `total_expense`, `user_report`, `date`) VALUES
-(1, 'pp2.jpg', 'Abebe', 'Kebede', 'Eyasu', 'nebil@gmail.com', 'eyasu12345', 908653456, 'Longtiude: 38.7439 and Latitude: 9.026 , Addis Ababa , AA , Ethiopia', 2147483647, 'chapa-12345', 1, 0, 0, 0, 0, 0, 0, 0, '2024-06-04'),
-(2, 'pp8.jpg', 'Ali', 'Seid', 'Ali Seid', 'aliseid@gmail.com', 'ali12345', 987841234, 'Longtiude: 38.7439 and Latitude: 9.026 , Addis Ababa , AA , Ethiopia', 987165437, 'chapa-75675', 0, 0, 0, 0, 0, 0, 0, 0, '2024-06-03'),
-(3, 'pp3.jpg', 'Ekram', 'Nurahmed', 'Ekram', 'ekramnurahmed@gmsil.com', 'ekram12345', 923678543, 'Longtiude: 38.7439 and Latitude: 9.026 , Addis Ababa , AA , Ethiopia', 456732185, 'chapa-68796', 0, 0, 0, 0, 0, 0, 0, 0, '2024-06-17'),
-(4, 'pp4.webp', 'Hanah', 'Girma', 'Hanah Girma', 'hanahteshome@gmail.com', 'hanah12345', 987654321, 'Longtiude: 38.7439 and Latitude: 9.026 , Addis Ababa , AA , Ethiopia', 746519834, 'chapa-78654', 1, 10, 4, 5, 1, 5000000, 1000000, 5, '2024-06-30'),
-(5, 'pp5.webp', 'Belay', 'Kebede', 'Belay Kebede', 'belaykebede@gmail.com', 'belay12345', 934765812, 'Longtiude: 38.7439 and Latitude: 9.026 , Addis Ababa , AA , Ethiopia', 567183478, 'chapa-56732', 0, 0, 0, 0, 0, 0, 0, 0, '2024-06-14'),
-(6, 'pp6.jpeg', 'Saron', 'Alemu', 'Saron Alemu', 'saronalemu@gmail.com', 'saron12345', 956784194, 'Longtiude: 38.7439 and Latitude: 9.026 , Addis Ababa , AA , Ethiopia', 842749736, 'chapa-45395', 0, 0, 0, 0, 0, 0, 0, 0, '2024-06-24'),
-(7, 'pp7.jpg', 'Nahom', 'Abebe', 'Nahom Abebe', 'nahomabebe@gmail.com', 'nahom12345', 967326825, 'Longtiude: 38.7439 and Latitude: 9.026 , Addis Ababa , AA , Ethiopia', 843487179, 'chapa19453', 0, 0, 0, 0, 0, 0, 0, 0, '2024-06-19'),
-(8, 'pp2.jpg', 'Kidist', 'Melese', 'Kidist Melese', 'kidistmelese@gmail.com', 'kidist12345', 978342674, 'Longtiude: 38.7439 and Latitude: 9.026 , Addis Ababa , AA , Ethiopia', 561845673, 'chapa-82916', 0, 0, 0, 0, 0, 0, 0, 0, '2024-06-17'),
-(9, 'pp9.webp', 'Biruk', 'Girum', 'Biruk Girum', 'birukgirum@gmail.com', 'biruk12345', 927641849, 'Longtiude: 38.7439 and Latitude: 9.026 , Addis Ababa , AA , Ethiopia', 194373854, 'chapa-47383', 0, 0, 0, 0, 0, 0, 0, 0, '2024-06-20'),
-(10, 'pp10.jpg', 'Abel', 'Mola', 'Abel Mola', 'yosephzelelew@gmail.com', 'yoseph12345', 912895645, 'Longtiude: 38.7439 and Latitude: 9.026 , Addis Ababa , AA , Ethiopia', 385631764, 'chapa-54839', 0, 0, 0, 0, 0, 0, 0, 0, '2024-06-06');
+(1, 'pp2.jpg', 'Abebe', 'Kebede', 'Eyasu', 'nebil@gmail.com', '$2y$10$mFWK6TSbSKAY9clcF6q84ul2DIavZD2qWZ9HqCZ4Y1VKfJPs/sXFe', 908653456, 'Longtiude: 38.7439 and Latitude: 9.026 , Addis Ababa , AA , Ethiopia', 2147483647, 'chapa-12345', 1, 0, 0, 0, 0, 0, 0, 0, '2024-06-04'),
+(2, 'pp8.jpg', 'Ali', 'Seid', 'Ali Seid', 'aliseid@gmail.com', '$2y$10$O9l1HFSj2IlP5uR1w212cesWdxbOYJ16xGKi90u0i3e57wu03Saqu', 987841234, 'Longtiude: 38.7439 and Latitude: 9.026 , Addis Ababa , AA , Ethiopia', 987165437, 'chapa-75675', 0, 0, 0, 0, 0, 0, 0, 0, '2024-06-03'),
+(3, 'pp3.jpg', 'Ekram', 'Nurahmed', 'Ekram', 'ekramnurahmed@gmsil.com', '$2y$10$gal3vclKzHKCuE1ZDOFG1e9J0SCCN7eu7KXC28QV6wUkvdz.ohx02', 923678543, 'Longtiude: 38.7439 and Latitude: 9.026 , Addis Ababa , AA , Ethiopia', 456732185, 'chapa-68796', 0, 0, 0, 0, 0, 0, 0, 0, '2024-06-17'),
+(4, 'pp4.webp', 'Hanah', 'Girma', 'Hanah Girma', 'hanahteshome@gmail.com', '$2y$10$.3M8ba0rOSz2246Gzl7WmOqJBIY5uUO9d/HIM0cXRXcmIofs2oFUi', 987654321, 'Longtiude: 38.7439 and Latitude: 9.026 , Addis Ababa , AA , Ethiopia', 746519834, 'chapa-78654', 1, 10, 4, 5, 1, 5000000, 1000000, 5, '2024-06-30'),
+(5, 'pp5.webp', 'Belay', 'Kebede', 'Belay Kebede', 'belaykebede@gmail.com', '$2y$10$gQC5fkUfkBzDJU.JFo1faOx65Zr9XjkoaqYQt/Y7A0De80PA1zriW', 934765812, 'Longtiude: 38.7439 and Latitude: 9.026 , Addis Ababa , AA , Ethiopia', 567183478, 'chapa-56732', 0, 0, 0, 0, 0, 0, 0, 0, '2024-06-14'),
+(6, 'pp6.jpeg', 'Saron', 'Alemu', 'Saron Alemu', 'saronalemu@gmail.com', '$2y$10$C8CBBiU9e1ChjfbbdlSyL.jRhhGyyrimt5CAy64cIDC4TuoUshLnq', 956784194, 'Longtiude: 38.7439 and Latitude: 9.026 , Addis Ababa , AA , Ethiopia', 842749736, 'chapa-45395', 0, 0, 0, 0, 0, 0, 0, 0, '2024-06-24'),
+(7, 'pp7.jpg', 'Nahom', 'Abebe', 'Nahom Abebe', 'nahomabebe@gmail.com', '$2y$10$USzZPfLvvsK2pUzfy271YeXPrUHjd3yZtyF6Ou/xJYNfRCPE1g9AC', 967326825, 'Longtiude: 38.7439 and Latitude: 9.026 , Addis Ababa , AA , Ethiopia', 843487179, 'chapa19453', 0, 0, 0, 0, 0, 0, 0, 0, '2024-06-19'),
+(8, 'pp2.jpg', 'Kidist', 'Melese', 'Kidist Melese', 'kidistmelese@gmail.com', '$2y$10$trQPIp8jPeXonJgg0RFXBezXzzJ8uLh6PezWAldelJOvCla0Aojeq', 978342674, 'Longtiude: 38.7439 and Latitude: 9.026 , Addis Ababa , AA , Ethiopia', 561845673, 'chapa-82916', 0, 0, 0, 0, 0, 0, 0, 0, '2024-06-17'),
+(9, 'pp9.webp', 'Biruk', 'Girum', 'Biruk Girum', 'birukgirum@gmail.com', '$2y$10$x.hck1/tei36TifFnhE1Be7.ZurfnYzwn.K67/4MwnRySwH1kpIAy', 927641849, 'Longtiude: 38.7439 and Latitude: 9.026 , Addis Ababa , AA , Ethiopia', 194373854, 'chapa-47383', 0, 0, 0, 0, 0, 0, 0, 0, '2024-06-20'),
+(10, 'pp10.jpg', 'Abel', 'Mola', 'Abel Mola', 'yosephzelelew@gmail.com', '$2y$10$AVst/Fd3QZZDeocaJ8i6PuFHpnklEZ9rrPVU6u2CO/YgDmGRtSm2G', 912895645, 'Longtiude: 38.7439 and Latitude: 9.026 , Addis Ababa , AA , Ethiopia', 385631764, 'chapa-54839', 0, 0, 0, 0, 0, 0, 0, 0, '2024-06-06');
 
 --
 -- Indexes for dumped tables

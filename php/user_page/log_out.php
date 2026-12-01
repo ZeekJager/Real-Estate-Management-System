@@ -1,5 +1,6 @@
 <?php
     include ("../connection.php");
+    require_once __DIR__ . '/../lib/auth.php';
     session_start();
 
     $user_id = $_SESSION['user_id'];
@@ -9,7 +10,7 @@
 
 
     if($change_user_status_to_offline == true){
-        unset($_SESSION['user_id']);
+        log_user_out();
         header("Location: ../../html/index.php");
     }
 ?>
