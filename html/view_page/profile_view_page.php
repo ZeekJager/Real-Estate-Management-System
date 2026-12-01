@@ -119,7 +119,7 @@
                     <div class="details">
                         <h4><?php if(empty($row['house_name']) || $row['house_name'] == ""){ ?> N/A <?php }else{ echo $row['house_name']; } ?></h4>
                         <i class="fa-solid fa-location-dot"></i><p><?php if(empty($row['house_location']) || $row['house_location'] == ""){ ?> N/A <?php }else{ echo $row['house_location']; } ?></p><br>
-                        <p>ETB <?php if(empty($row['house_price']) || $row['house_price'] == 0){ ?> N/A <?php }else{ echo $row['house_price']; } ?></p><br>
+                        <p>ETB <?php if(empty($row['house_price']) || $row['house_price'] == 0){ ?> N/A <?php }else{ echo number_format((float) $row['house_price']); } ?></p><br>
                         <i class="fa-solid fa-calendar-days"></i><p><?php if(empty($row['house_date']) || $row['house_date'] == "0000-00-00"){ ?> N/A <?php }else{ echo $row['house_date']; } ?></p><br><br>
                         <p><?php if(empty($row['house_bedroom']) || $row['house_bedroom'] == 0){ ?> N/A <?php }else{ echo $row['house_bedroom']; } ?> Bedroom | </p>
                         <p><?php if(empty($row['house_bathroom']) || $row['house_bathroom'] == 0){ ?> N/A <?php }else{ echo $row['house_bathroom']; } ?> Bathroom | </p>
@@ -192,7 +192,7 @@
                     <div class="details">
                         <h4><?php if(empty($row['house_name']) || $row['house_name'] == ""){ ?> N/A <?php }else{ echo $row['house_name']; } ?></h4>
                         <i class="fa-solid fa-location-dot"></i><p><?php if(empty($row['house_location']) || $row['house_location'] == ""){ ?> N/A <?php }else{ echo $row['house_location']; } ?></p><br>
-                        <p>ETB <?php if(empty($row['house_price']) || $row['house_price'] == 0){ ?> N/A <?php }else{ echo $row['house_price']; } ?></p><br>
+                        <p>ETB <?php if(empty($row['house_price']) || $row['house_price'] == 0){ ?> N/A <?php }else{ echo number_format((float) $row['house_price']); } ?></p><br>
                         <i class="fa-solid fa-calendar-days"></i><p><?php if(empty($row['house_date']) || $row['house_date'] == "0000-00-00"){ ?> N/A <?php }else{ echo $row['house_date']; } ?></p><br><br>
                         <p><?php if(empty($row['house_bedroom']) || $row['house_bedroom'] == 0){ ?> N/A <?php }else{ echo $row['house_bedroom']; } ?> Bedroom | </p>
                         <p><?php if(empty($row['house_bathroom']) || $row['house_bathroom'] == 0){ ?> N/A <?php }else{ echo $row['house_bathroom']; } ?> Bathroom | </p>

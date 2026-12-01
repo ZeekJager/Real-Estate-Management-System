@@ -177,7 +177,7 @@
 
                     <div id="details">
                         <h1><?php if(!empty($row_2['house_name'] || $row_2['house_name'] != "")){ echo $row_2['house_name']; } else{?> N/A <?php } ?></h1><br>
-                        <p>ETB <?php if(!empty($row_2['house_price'] || $row_2['house_price'] != 0)){ echo $row_2['house_price']; } else{?> N/A <?php } ?></p>
+                        <p>ETB <?php if(!empty($row_2['house_price'] || $row_2['house_price'] != 0)){ echo number_format((float) $row_2['house_price']); } else{?> N/A <?php } ?></p>
                         <i class="fa-solid fa-location-dot"></i><p><?php if(!empty($row_2['house_location'] || $row_2['house_location'] != "")){ echo $row_2['house_location']; } else{?> N/A <?php } ?></p><br><br>
                         <i class="fa-solid fa-calendar-days"></i><p><?php if(empty($row_2['date']) || $row_2['date'] == "0000-00-00"){ ?> N/A <?php }else{ echo $row_2['date']; } ?></p><br><br>
                         <p><?php if(!empty($row_2['house_bedroom'] || $row_2['house_bedroom'] != 0)){ echo $row_2['house_bedroom']; } else{?> N/A <?php } ?> Bedroom | </p>

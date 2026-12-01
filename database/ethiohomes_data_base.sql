@@ -30,7 +30,7 @@ SET time_zone = "+00:00";
 CREATE TABLE `chat_table` (
   `id` int(10) NOT NULL,
   `from_user_id` int(10) NOT NULL,
-  `message` varchar(100) NOT NULL,
+  `message` varchar(1000) NOT NULL,
   `to_user_id` int(10) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -55,10 +55,10 @@ CREATE TABLE `house_rating_table` (
 CREATE TABLE `house_review` (
   `id` int(10) NOT NULL,
   `from_user_id` int(10) NOT NULL,
-  `house_review` varchar(100) NOT NULL,
+  `house_review` varchar(1000) NOT NULL,
   `house_id` int(10) NOT NULL,
   `to_user_id` int(10) NOT NULL,
-  `viewed` tinyint(1) NOT NULL,
+  `viewed` tinyint(1) NOT NULL DEFAULT 0,
   `date` date NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -71,21 +71,21 @@ CREATE TABLE `house_review` (
 CREATE TABLE `house_table` (
   `house_id` int(10) NOT NULL,
   `house_image` varchar(100) NOT NULL,
-  `image_1` varchar(100) NOT NULL,
-  `image_2` varchar(100) NOT NULL,
-  `image_3` varchar(100) NOT NULL,
-  `image_4` varchar(100) NOT NULL,
-  `image_5` varchar(100) NOT NULL,
+  `image_1` varchar(100) NOT NULL DEFAULT '',
+  `image_2` varchar(100) NOT NULL DEFAULT '',
+  `image_3` varchar(100) NOT NULL DEFAULT '',
+  `image_4` varchar(100) NOT NULL DEFAULT '',
+  `image_5` varchar(100) NOT NULL DEFAULT '',
   `house_name` varchar(100) NOT NULL,
-  `house_price` varchar(1000) NOT NULL,
+  `house_price` int(10) UNSIGNED NOT NULL,
   `house_location` varchar(100) NOT NULL,
   `house_bedroom` int(10) NOT NULL,
   `house_bathroom` int(10) NOT NULL,
   `house_area` int(10) NOT NULL,
-  `house_status` tinyint(1) NOT NULL,
-  `house_promotion` tinyint(1) NOT NULL,
-  `house_rating` float NOT NULL,
-  `house_review_number` int(10) NOT NULL,
+  `house_status` tinyint(1) NOT NULL DEFAULT 1,
+  `house_promotion` tinyint(1) NOT NULL DEFAULT 0,
+  `house_rating` float NOT NULL DEFAULT 0,
+  `house_review_number` int(10) NOT NULL DEFAULT 0,
   `buy_or_sale` tinyint(1) NOT NULL,
   `date` date NOT NULL,
   `user_id` int(11) NOT NULL
@@ -96,22 +96,22 @@ CREATE TABLE `house_table` (
 --
 
 INSERT INTO `house_table` (`house_id`, `house_image`, `image_1`, `image_2`, `image_3`, `image_4`, `image_5`, `house_name`, `house_price`, `house_location`, `house_bedroom`, `house_bathroom`, `house_area`, `house_status`, `house_promotion`, `house_rating`, `house_review_number`, `buy_or_sale`, `date`, `user_id`) VALUES
-(27, 'h4.webp', 'h4.webp', '', '', '', '', 'House for sale at bulgaria', '100000', 'ayat', 5, 3, 200, 1, 0, 0, 0, 1, '2024-06-24', 1),
-(28, 'h11.jpg', 'h11.jpg', '', '', '', '', 'New duplex', '98,000', 'Mexico', 6, 4, 150, 1, 0, 0, 0, 1, '2024-06-24', 1),
-(29, 'h12.webp', 'h12.webp', '', '', '', '', 'Luxury House', '99,000', 'Bole', 5, 3, 175, 1, 0, 0, 0, 1, '2024-06-24', 1),
-(30, 'h5.jpg', 'h5.jpg', '', '', '', '', 'Modern house', '60,000', 'Kera', 3, 1, 94, 1, 0, 2.5, 0, 1, '2024-06-24', 1),
-(32, 'h13.jpg', 'h13.jpg', '', '', '', '', 'Urgent house for sale', '40,000', 'Jemo', 5, 3, 94, 1, 0, 2, 1, 1, '2024-06-24', 2),
-(33, 'h17.jpg', 'h17.jpg', '', '', '', '', 'Villa', '56,000', 'Merkato', 3, 2, 250, 1, 0, 0, 0, 1, '2024-06-24', 2),
-(34, 'h6.jpg', 'h6.jpg', '', '', '', '', 'Two story house', '60,000', 'Summit', 5, 2, 150, 1, 0, 0, 0, 1, '2024-06-24', 2),
-(35, 'h18.webp', 'h18.webp', '', '', '', '', 'Country side compound', '100', 'country side', 4, 3, 150, 1, 0, 0, 0, 1, '2024-06-24', 2),
-(36, 'h3.webp', 'h3.webp', '', '', '', '', 'Dark color house', '50,000', 'Alem gena', 6, 3, 140, 1, 0, 0, 0, 1, '2024-06-24', 2),
-(38, 'h15.jpg', 'h15.jpg', '', '', '', '', 'House from the coldes', '55,000', '22 mazoria', 5, 2, 120, 1, 0, 0, 0, 1, '2024-06-24', 3),
-(39, 'h2.webp', 'h2.webp', '', '', '', '', 'Finished duplex', '80,000', 'Bole', 5, 2, 220, 1, 0, 0, 0, 1, '2024-06-24', 3),
-(40, 'h1.webp', 'h1.webp', '', '', '', '', 'Lake side residential', '40,000', 'Ayat', 4, 2, 120, 1, 0, 2.5, 1, 1, '2024-06-24', 3),
-(41, 'h14.jpg', 'h14.jpg', '', '', '', '', 'Modern two story house', '96,000', 'Megnaga', 7, 5, 150, 1, 0, 0, 0, 1, '2024-06-24', 3),
-(42, 'h8.jpeg', 'h8.jpeg', '', '', '', '', 'Big House', '78,000', 'Betel', 5, 3, 110, 1, 0, 0, 0, 1, '2024-06-24', 3),
-(44, 'h10.jpg', 'h10.jpg', '', '', '', '', 'Mansion', '99,000', 'Bole', 7, 15, 150, 1, 0, 0, 0, 1, '2024-06-24', 4),
-(46, 'h19.jpg', 'h19.jpg', 'h20.png', '', '', '', 'Modern house', '100', 'Kera', 5, 3, 150, 1, 0, 5, 9, 1, '2024-06-30', 4);
+(27, 'h4.webp', 'h4.webp', '', '', '', '', 'House for sale at bulgaria', 100000, 'ayat', 5, 3, 200, 1, 0, 0, 0, 1, '2024-06-24', 1),
+(28, 'h11.jpg', 'h11.jpg', '', '', '', '', 'New duplex', 98000, 'Mexico', 6, 4, 150, 1, 0, 0, 0, 1, '2024-06-24', 1),
+(29, 'h12.webp', 'h12.webp', '', '', '', '', 'Luxury House', 99000, 'Bole', 5, 3, 175, 1, 0, 0, 0, 1, '2024-06-24', 1),
+(30, 'h5.jpg', 'h5.jpg', '', '', '', '', 'Modern house', 60000, 'Kera', 3, 1, 94, 1, 0, 2.5, 0, 1, '2024-06-24', 1),
+(32, 'h13.jpg', 'h13.jpg', '', '', '', '', 'Urgent house for sale', 40000, 'Jemo', 5, 3, 94, 1, 0, 2, 1, 1, '2024-06-24', 2),
+(33, 'h17.jpg', 'h17.jpg', '', '', '', '', 'Villa', 56000, 'Merkato', 3, 2, 250, 1, 0, 0, 0, 1, '2024-06-24', 2),
+(34, 'h6.jpg', 'h6.jpg', '', '', '', '', 'Two story house', 60000, 'Summit', 5, 2, 150, 1, 0, 0, 0, 1, '2024-06-24', 2),
+(35, 'h18.webp', 'h18.webp', '', '', '', '', 'Country side compound', 100, 'country side', 4, 3, 150, 1, 0, 0, 0, 1, '2024-06-24', 2),
+(36, 'h3.webp', 'h3.webp', '', '', '', '', 'Dark color house', 50000, 'Alem gena', 6, 3, 140, 1, 0, 0, 0, 1, '2024-06-24', 2),
+(38, 'h15.jpg', 'h15.jpg', '', '', '', '', 'House from the coldes', 55000, '22 mazoria', 5, 2, 120, 1, 0, 0, 0, 1, '2024-06-24', 3),
+(39, 'h2.webp', 'h2.webp', '', '', '', '', 'Finished duplex', 80000, 'Bole', 5, 2, 220, 1, 0, 0, 0, 1, '2024-06-24', 3),
+(40, 'h1.webp', 'h1.webp', '', '', '', '', 'Lake side residential', 40000, 'Ayat', 4, 2, 120, 1, 0, 2.5, 1, 1, '2024-06-24', 3),
+(41, 'h14.jpg', 'h14.jpg', '', '', '', '', 'Modern two story house', 96000, 'Megnaga', 7, 5, 150, 1, 0, 0, 0, 1, '2024-06-24', 3),
+(42, 'h8.jpeg', 'h8.jpeg', '', '', '', '', 'Big House', 78000, 'Betel', 5, 3, 110, 1, 0, 0, 0, 1, '2024-06-24', 3),
+(44, 'h10.jpg', 'h10.jpg', '', '', '', '', 'Mansion', 99000, 'Bole', 7, 15, 150, 1, 0, 0, 0, 1, '2024-06-24', 4),
+(46, 'h19.jpg', 'h19.jpg', 'h20.png', '', '', '', 'Modern house', 100, 'Kera', 5, 3, 150, 1, 0, 5, 9, 1, '2024-06-30', 4);
 
 -- --------------------------------------------------------
 
@@ -123,7 +123,7 @@ CREATE TABLE `post_comment_table` (
   `id` int(10) NOT NULL,
   `post_id` int(10) NOT NULL,
   `from_user_id` int(10) NOT NULL,
-  `comment` varchar(100) NOT NULL,
+  `comment` varchar(1000) NOT NULL,
   `to_user_id` int(10) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -152,8 +152,8 @@ CREATE TABLE `post_table` (
   `user_id` int(10) NOT NULL,
   `video_title` varchar(100) NOT NULL,
   `video` varchar(100) NOT NULL,
-  `number_of_likes` int(10) NOT NULL,
-  `number_of_comments` int(10) NOT NULL
+  `number_of_likes` int(10) NOT NULL DEFAULT 0,
+  `number_of_comments` int(10) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -172,7 +172,7 @@ INSERT INTO `post_table` (`post_id`, `user_id`, `video_title`, `video`, `number_
 CREATE TABLE `subscriber_table` (
   `subscriber_id` int(10) NOT NULL,
   `subscriber_email` varchar(100) NOT NULL,
-  `date` int(11) NOT NULL
+  `date` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -199,7 +199,7 @@ CREATE TABLE `transaction_table` (
 CREATE TABLE `user_report_table` (
   `id` int(10) NOT NULL,
   `from_user_id` int(10) NOT NULL,
-  `report_reason` varchar(100) NOT NULL,
+  `report_reason` varchar(1000) NOT NULL,
   `to_user_id` int(10) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -211,24 +211,24 @@ CREATE TABLE `user_report_table` (
 
 CREATE TABLE `user_table` (
   `user_id` int(10) NOT NULL,
-  `user_image` varchar(100) NOT NULL,
+  `user_image` varchar(100) NOT NULL DEFAULT '',
   `first_name` varchar(100) NOT NULL,
   `last_name` varchar(100) NOT NULL,
   `user_name` varchar(100) NOT NULL,
   `user_email` varchar(100) NOT NULL,
   `user_password` varchar(255) NOT NULL,
-  `user_phone` int(10) NOT NULL,
+  `user_phone` varchar(20) NOT NULL,
   `user_address` varchar(100) NOT NULL,
-  `user_national_id` int(20) NOT NULL,
-  `user_chapa_api_key` varchar(100) NOT NULL,
-  `user_online` tinyint(1) NOT NULL,
-  `house_sold` int(10) NOT NULL,
-  `house_rented` int(10) NOT NULL,
-  `house_bought` int(10) NOT NULL,
-  `house_rented_from_others` int(10) NOT NULL,
-  `total_sales` int(10) NOT NULL,
-  `total_expense` int(10) NOT NULL,
-  `user_report` int(10) NOT NULL,
+  `user_national_id` varchar(30) NOT NULL,
+  `user_chapa_api_key` varchar(100) NOT NULL DEFAULT '',
+  `user_online` tinyint(1) NOT NULL DEFAULT 0,
+  `house_sold` int(10) NOT NULL DEFAULT 0,
+  `house_rented` int(10) NOT NULL DEFAULT 0,
+  `house_bought` int(10) NOT NULL DEFAULT 0,
+  `house_rented_from_others` int(10) NOT NULL DEFAULT 0,
+  `total_sales` int(10) NOT NULL DEFAULT 0,
+  `total_expense` int(10) NOT NULL DEFAULT 0,
+  `user_report` int(10) NOT NULL DEFAULT 0,
   `date` date NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -469,12 +469,6 @@ ALTER TABLE `post_like_table`
 --
 ALTER TABLE `post_table`
   ADD CONSTRAINT `post_table_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user_table` (`user_id`) ON DELETE CASCADE ON UPDATE CASCADE;
-
---
--- Constraints for table `subscriber_table`
---
-ALTER TABLE `subscriber_table`
-  ADD CONSTRAINT `subscriber_table_ibfk_1` FOREIGN KEY (`subscriber_id`) REFERENCES `user_table` (`user_id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `user_report_table`
