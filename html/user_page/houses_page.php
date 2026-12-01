@@ -1,6 +1,8 @@
 <?php 
     include ("../../php/connection.php");
     session_start();
+    require_once __DIR__ . '/../../php/lib/auth.php';
+    require_login();
 
     $user_id = $_SESSION['user_id'];
 

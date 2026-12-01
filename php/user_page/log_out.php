@@ -3,6 +3,10 @@
     require_once __DIR__ . '/../lib/auth.php';
     session_start();
 
+    if(!isset($_SESSION['user_id'])){
+        header("Location: ../../html/index.php");
+        exit;
+    }
     $user_id = $_SESSION['user_id'];
 
     $sql = "UPDATE user_table SET user_online ='0' WHERE user_id=?";

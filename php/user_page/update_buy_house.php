@@ -1,6 +1,8 @@
 <?php
     include ("../../php/connection.php");
     session_start();
+    require_once __DIR__ . '/../lib/auth.php';
+    require_login();
 
     $house_id = $_GET['house_id'];
     $user_id = $_SESSION['user_id'];
@@ -219,8 +221,8 @@
                 $house_bathroom = $_POST['house_bathroom'];
                 $house_area = $_POST['house_area'];
 
-                $sql_1 = "UPDATE house_table SET  house_name =?, house_price =?, house_location = ?, house_bedroom =?, house_bathroom =?, house_area = ? WHERE buy_or_sale='1' AND house_id=?";
-                $updated_table = mysqli_execute_query($connection, $sql_1, [$house_name, $house_price, $house_location, $house_bedroom, $house_bathroom, $house_area, $house_id]);
+                $sql_1 = "UPDATE house_table SET  house_name =?, house_price =?, house_location = ?, house_bedroom =?, house_bathroom =?, house_area = ? WHERE buy_or_sale='1' AND house_id=? AND user_id=?";
+                $updated_table = mysqli_execute_query($connection, $sql_1, [$house_name, $house_price, $house_location, $house_bedroom, $house_bathroom, $house_area, $house_id, $user_id]);
 
                 if($updated_table == true){
                     ?><div class="failed">House details updated</div><?php
@@ -230,8 +232,8 @@
         ?>
 
         <?php
-            $sql = "SELECT * FROM house_table WHERE buy_or_sale='1' AND house_id=?";
-            $buy_table = mysqli_execute_query($connection, $sql, [$house_id]);
+            $sql = "SELECT * FROM house_table WHERE buy_or_sale='1' AND house_id=? AND user_id=?";
+            $buy_table = mysqli_execute_query($connection, $sql, [$house_id, $user_id]);
         
             while($row = mysqli_fetch_assoc($buy_table)){
         ?>

@@ -1,5 +1,8 @@
 <?php
     include ("../../php/connection.php");
+    session_start();
+    require_once __DIR__ . '/../../php/lib/auth.php';
+    require_login();
 
     if(isset($_GET['house_price'])){
         $house_price = $_GET['house_price'];

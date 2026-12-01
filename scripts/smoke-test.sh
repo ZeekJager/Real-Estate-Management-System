@@ -5,6 +5,7 @@ set -euo pipefail
 
 BASE="${1:-http://localhost:8000}"
 JAR="$(mktemp)"
+START="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 fail=0
 
 check() {
@@ -29,6 +30,8 @@ check "html/home_page.php" "200|302"
 check "html/user_page/dash_board_page.php" "200|302"
 check "database/ethiohomes_data_base.sql" "403|404"
 check ".env.example" "403|404"
+loc=$(curl -s -o /dev/null -w '%{redirect_url}' "$BASE/php/user_page/delete_buy_house.php?house_id=40")
+if [[ "$loc" == *log_in_page.php ]]; then echo "ok   handlers require login"; else echo "FAIL visitor handler -> $loc"; fail=1; fi
 
 echo "== SQL injection in the login form is rejected"
 loc=$(curl -s -o /dev/null -w '%{redirect_url}'   --data-urlencode "user_name=' OR '1'='1' -- " --data-urlencode "user_password=x" --data-urlencode "log_in="   "$BASE/php/log_in_page/log_in_page.php")
@@ -55,7 +58,13 @@ for page in html/home_page.php html/all_page.php html/buy_page.php html/rent_pag
   check "$page" "200"
 done
 
-if docker compose logs app 2>/dev/null | grep -E "PHP Fatal error|PHP Parse error"; then
+echo "== users cannot delete someone else's listing"
+# House 40 belongs to seed user 3; the smoke user is seed user 1.
+curl -s -o /dev/null -b "$JAR" "$BASE/php/user_page/delete_buy_house.php?house_id=40"
+left=$(docker compose exec -T db mysql -uroot -N ethiohomes_data_base -e "SELECT COUNT(*) FROM house_table WHERE house_id=40" 2>/dev/null | tr -d '[:space:]')
+if [[ "$left" == "1" ]]; then echo "ok   foreign listing untouched"; else echo "FAIL foreign listing deleted (count=$left)"; fail=1; fi
+
+if docker compose logs --since "$START" app 2>/dev/null | grep -E "PHP Fatal error|PHP Parse error"; then
   echo "FAIL: PHP fatal errors in app log"
   fail=1
 fi
