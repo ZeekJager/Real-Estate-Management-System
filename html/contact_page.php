@@ -1,83 +1,59 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <link rel="stylesheet" href="../css/contact_page.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <title>EthioHomes</title>
-</head>
-<body>
-    <!--container-->
-    <div class="container">
-        <!--description-->
-        <div class="description">
-            <h2>Let's Get In Touch</h2>
+<?php
+    include ("../php/connection.php");
+    session_start();
+    require_once __DIR__ . '/../php/lib/view.php';
 
-            <div class="image">
-                <img src="../assets/doll_holding_contact_us.png">
-            </div>
-            
-            <div>
-                <p>Connect with us:</p>
-                <div>
-                    <a href="https://www.facebook.com/ethiohomes5" target="_blank"><i class="fa-brands fa-facebook"></i></a>
-                    <a href="https://www.twitter.com/ethiohomes5" target="_blank"><i class="fa-brands fa-square-x-twitter"></i></a>
-                    <a href="https://www.tiktok.com/@ethiohomes6" target="_blank"><i class="fa-brands fa-tiktok"></i></a>
-                </div>
-            </div>
-
-            <div class="blue_circle"></div>
+    $user = current_user_row($connection);
+    page_head('Contact');
+    site_header('contact', $user, true);
+?>
+<main id="main">
+    <section class="page-hero">
+        <div class="container">
+            <span class="eyebrow" data-reveal>Get in touch</span>
+            <h1 class="display display--lg" style="margin-top: 14px;" data-reveal>Let's talk<br>about <span class="accent">your place.</span></h1>
+            <p class="lead" data-reveal>Questions about a listing, selling with us or your account? Send us a message and we'll reply by email.</p>
         </div>
+    </section>
 
-        
-        <!--contact form-->
-        <div class="contact_form">
-            <h2>Send Message</h2>
+    <section class="section">
+        <div class="container detail">
+            <div class="panel" data-reveal>
+                <?php alerts_from_query([
+                    'message_sent'     => ['success', 'Thanks! Your message is on its way. We will reply by email.'],
+                    'message_not_sent' => ['error', 'Your message could not be sent. Please try again later.'],
+                ]); ?>
+                <form class="form-grid" action="../php/contact_page/contact_page.php" method="post" style="margin-top: 8px;">
+                    <div class="form-grid form-grid--2">
+                        <div class="field">
+                            <label for="contact_name">Your name</label>
+                            <input id="contact_name" type="text" name="user_name" autocomplete="name" value="<?= e($user ? trim($user['first_name'] . ' ' . $user['last_name']) : '') ?>" required>
+                        </div>
+                        <div class="field">
+                            <label for="contact_email">Email</label>
+                            <input id="contact_email" type="email" name="email" autocomplete="email" value="<?= e($user['user_email'] ?? '') ?>" required>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="contact_subject">Subject</label>
+                        <input id="contact_subject" type="text" name="subject" maxlength="150" required>
+                    </div>
+                    <div class="field">
+                        <label for="contact_message">Message</label>
+                        <textarea id="contact_message" name="message" maxlength="5000" required></textarea>
+                    </div>
+                    <button class="btn" type="submit" name="send" style="justify-self: start;">Send message <span class="btn__icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></button>
+                </form>
+            </div>
 
-            <form action="../php/contact_page/contact_page.php" method="post">
-
-
-                <?php
-                    if(isset($_GET['message_sent'])){
-                        ?>
-                        <style>
-                            .container .contact_form h2{
-                                color: white;
-                                font-weight: 800;
-                                text-align: center;
-                                margin-bottom: 10px;
-                            }
-                        </style>
-
-                        <div class="style" style="color: lightgreen; font-weight: 600; margin-bottom: 15px;">Message sent, We will get to you soon</div><?php
-                    }
-                    
-                    if(isset($_GET['message_not_sent'])){
-                        ?>
-                        <style>
-                            .container .contact_form h2{
-                                color: white;
-                                font-weight: 800;
-                                text-align: center;
-                                margin-bottom: 10px;
-                            }
-                        </style>
-
-                        <div class="style" style="color: lightgreen; font-weight: 600; margin-bottom: 15px;">Message not sent, Please try again</div><?php
-                    }
-                ?>
-
-
-                <input type="text" placeholder="User Name" name="user_name" required><br>
-                <input type="email" placeholder="E-mail" name="email" required><br>
-                <input type="text" placeholder="Subject" name="subject" required><br>
-                <input type="text" placeholder="Type your message" name="message" required><br>
-                
-                <div>
-                    <button type="submit" name="send">Send</button>
-                </div>
-            </form>
+            <aside class="stack" data-stagger>
+                <div class="feature"><i class="fa-solid fa-envelope" aria-hidden="true"></i><h3>Email</h3><p>ethiohomes5@gmail.com</p></div>
+                <div class="feature"><i class="fa-solid fa-phone" aria-hidden="true"></i><h3>Phone</h3><p>+251 516 7823</p></div>
+                <div class="feature"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><h3>Office</h3><p>4 Kilo, Addis Ababa, Ethiopia</p></div>
+            </aside>
         </div>
-    </div>
-    
-</body>
-</html>
+    </section>
+</main>
+<?php
+site_footer();
+page_end();

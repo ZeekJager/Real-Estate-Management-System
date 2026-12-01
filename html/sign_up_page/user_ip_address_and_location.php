@@ -1,35 +1,19 @@
 <?php
+    include ("../../php/connection.php");
     session_start();
+    require_once __DIR__ . '/../../php/lib/view.php';
+
+    $city = $_SESSION['city'] ?? '';
+    $region = $_SESSION['location'] ?? '';
+    $coordinates = $_SESSION['long_and_lat'] ?? '';
+
+    auth_start('Confirm your location', 'We use your approximate location to show nearby homes. It comes from your internet connection.', 5);
 ?>
-
-
-
-
-
-<!DOCTYPE html>
-<html>
-<head>
-    <link rel="stylesheet" href="../../css/sign_up_page/first_and_last_name.css">
-    <title>EthioHomes</title>
-</head>
-<body>
-    <div class="container">
-        <img src="../../assets/logo.png" width="60" height="60">
-
-        <div class="texts_and_inputs">
-            <div class="texts">
-                <h1>Geolocation Access</h1>
-                <p>Your location and coordinate</p>
-            </div>
-
-            <div class="inputs">
-                <form action="../../php/sign_up_page/user_ip_address_and_location.php" method="post">
-                    <input type="text" placeholder="Location:- <?php echo $_SESSION['city']." , ".$_SESSION['location']; ?>" disabled style="cursor: no-drop;"><br><br>
-                    <input type="text" placeholder="Coordinates:- <?php echo $_SESSION['long_and_lat']; ?>" disabled style="cursor: no-drop;"><br>
-                    <button type="submit" name="next_4">Next</button>
+                <form class="form-grid" action="../../php/sign_up_page/user_ip_address_and_location.php" method="post">
+                    <div class="panel" style="padding: 18px;">
+                        <p><i class="fa-solid fa-location-dot accent" aria-hidden="true"></i> <strong><?= e(trim($city . ', ' . $region, ' ,') ?: 'Location unavailable') ?></strong></p>
+                        <p class="muted" style="font-size: .88rem; margin-top: 6px;"><?= e($coordinates ?: 'We could not detect coordinates for this connection.') ?></p>
+                    </div>
+                    <button class="btn" type="submit" name="next_4" style="justify-self: start; margin-top: 8px;">Looks right <span class="btn__icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></button>
                 </form>
-            </div>
-        </div>
-    </div>
-</body>
-</html>
+<?php auth_end(); ?>
