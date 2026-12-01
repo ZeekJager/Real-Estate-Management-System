@@ -137,8 +137,8 @@
         <!--header-->
         <header>
             <?php
-                $sql_user = "SELECT * FROM user_table WHERE user_id='$user_id'";
-                $users_table = mysqli_query($connection, $sql_user);
+                $sql_user = "SELECT * FROM user_table WHERE user_id=?";
+                $users_table = mysqli_execute_query($connection, $sql_user, [$user_id]);
                 $row_user = mysqli_fetch_assoc($users_table);
             ?>
             
@@ -161,8 +161,8 @@
         <!--main-->
         <main>
             <?php
-                $sql_1 = "SELECT * FROM post_table WHERE user_id='$user_id'";
-                $post_table = mysqli_query($connection, $sql_1);
+                $sql_1 = "SELECT * FROM post_table WHERE user_id=?";
+                $post_table = mysqli_execute_query($connection, $sql_1, [$user_id]);
 
                 if(mysqli_num_rows($post_table) > 0){
                     while($row = mysqli_fetch_assoc($post_table)){

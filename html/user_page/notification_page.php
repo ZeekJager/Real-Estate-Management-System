@@ -127,8 +127,8 @@
                 <h1>Notifications</h1>
 
                 <?php
-                    $sql3 = "SELECT * FROM user_table WHERE user_id = '$user_id'";
-                    $user_table = mysqli_query($connection, $sql3);
+                    $sql3 = "SELECT * FROM user_table WHERE user_id = ?";
+                    $user_table = mysqli_execute_query($connection, $sql3, [$user_id]);
                     $row = mysqli_fetch_assoc($user_table);                   
                 ?>
 
@@ -146,20 +146,20 @@
 
                     <div class="down notifications_down">
                         <?php
-                            $sql4 = "SELECT * FROM house_review WHERE to_user_id = '$user_id' ORDER BY id DESC";
-                            $table =  mysqli_query($connection, $sql4);
+                            $sql4 = "SELECT * FROM house_review WHERE to_user_id = ? ORDER BY id DESC";
+                            $table =  mysqli_execute_query($connection, $sql4, [$user_id]);
 
                             if($table -> num_rows > 0){
                                 while($row0 = mysqli_fetch_assoc($table)){
                                     $from_user_id = $row0['from_user_id'];
                                     $house_id = $row0['house_id'];
 
-                                    $sql5 = "SELECT * FROM user_table WHERE user_id = '$from_user_id'";
-                                    $user_table = mysqli_query($connection, $sql5);
+                                    $sql5 = "SELECT * FROM user_table WHERE user_id = ?";
+                                    $user_table = mysqli_execute_query($connection, $sql5, [$from_user_id]);
                                     $row = mysqli_fetch_assoc($user_table);
 
-                                    $sql6 = "SELECT * FROM house_table WHERE house_id = '$house_id'";
-                                    $house_table = mysqli_query($connection, $sql6);
+                                    $sql6 = "SELECT * FROM house_table WHERE house_id = ?";
+                                    $house_table = mysqli_execute_query($connection, $sql6, [$house_id]);
                                     $row1 = mysqli_fetch_assoc($house_table);
                         ?>
 

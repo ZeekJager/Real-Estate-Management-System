@@ -58,8 +58,8 @@
 
 
                 <?php
-                    $sql0 = "SELECT * FROM user_table WHERE user_id = '$user_id'";
-                    $user_table = mysqli_query($connection, $sql0);
+                    $sql0 = "SELECT * FROM user_table WHERE user_id = ?";
+                    $user_table = mysqli_execute_query($connection, $sql0, [$user_id]);
                     $row = mysqli_fetch_assoc($user_table);
                 ?>
 

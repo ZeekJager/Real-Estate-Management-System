@@ -20,8 +20,8 @@
         $user_chapa_api_key = $_POST['user_chapa_api_key'];
 
 
-        $sql = "UPDATE user_table SET user_image ='$file_name', user_name ='$user_name', user_email ='$user_email', user_password = '$user_password', user_phone ='$user_phone_number', user_address ='$user_address', user_chapa_api_key = '$user_chapa_api_key' WHERE user_id='$user_id'";
-        $update_user = mysqli_query($connection, $sql);
+        $sql = "UPDATE user_table SET user_image =?, user_name =?, user_email =?, user_password = ?, user_phone =?, user_address =?, user_chapa_api_key = ? WHERE user_id=?";
+        $update_user = mysqli_execute_query($connection, $sql, [$file_name, $user_name, $user_email, $user_password, $user_phone_number, $user_address, $user_chapa_api_key, $user_id]);
 
 
         if($update_user == true){

@@ -88,8 +88,8 @@
 
 
             <?php
-                $sql_user = "SELECT * FROM user_table WHERE user_id='$from_user_id'";
-                $users_table = mysqli_query($connection, $sql_user);
+                $sql_user = "SELECT * FROM user_table WHERE user_id=?";
+                $users_table = mysqli_execute_query($connection, $sql_user, [$from_user_id]);
                 $row_user = mysqli_fetch_assoc($users_table);
             ?>
     
@@ -103,20 +103,21 @@
         <!--main-->
         <main>
             <?php
+                $search_input = '';
                 if(isset($_POST['search_button'])){
                     $search_input = $_POST['search_input'];
                 }
             
-                $sql_1 = "SELECT * FROM post_table WHERE video_title REGEXP '$search_input'";
-                $post_table = mysqli_query($connection, $sql_1);
+                $sql_1 = "SELECT * FROM post_table WHERE video_title LIKE CONCAT('%', ?, '%')";
+                $post_table = mysqli_execute_query($connection, $sql_1, [$search_input]);
 
                 if(mysqli_num_rows($post_table) > 0){
                     while($row = mysqli_fetch_assoc($post_table)){
                         $user_id = $row['user_id'];
                         $post_id = $row['post_id'];
 
-                        $sql_2 = "SELECT * FROM user_table WHERE user_id='$user_id'";
-                        $user_table = mysqli_query($connection, $sql_2);
+                        $sql_2 = "SELECT * FROM user_table WHERE user_id=?";
+                        $user_table = mysqli_execute_query($connection, $sql_2, [$user_id]);
                         $row_2 = mysqli_fetch_assoc($user_table);
             ?>
 

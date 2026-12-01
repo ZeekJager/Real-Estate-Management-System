@@ -100,8 +100,8 @@
 
         
         <?php
-            $sql_1 = "SELECT * FROM house_table WHERE house_id='$house_id'";
-            $image_table = mysqli_query($connection, $sql_1);
+            $sql_1 = "SELECT * FROM house_table WHERE house_id=?";
+            $image_table = mysqli_execute_query($connection, $sql_1, [$house_id]);
 
             while($row_1 = mysqli_fetch_assoc($image_table)){
         ?>
@@ -193,15 +193,15 @@
 
 
                 <?php
-                    $sql_review = "SELECT * FROM house_review WHERE house_id='$house_id' ORDER BY id DESC";
-                    $review_table = mysqli_query($connection, $sql_review);
+                    $sql_review = "SELECT * FROM house_review WHERE house_id=? ORDER BY id DESC";
+                    $review_table = mysqli_execute_query($connection, $sql_review, [$house_id]);
                     
                     if(mysqli_num_rows($review_table) > 0){
                         while($row_review = mysqli_fetch_assoc($review_table)){
                             $from_user_id_1 = $row_review['from_user_id'];
 
-                            $sql_user = "SELECT * FROM user_table WHERE user_id='$from_user_id_1'";
-                            $user_table = mysqli_query($connection, $sql_user);
+                            $sql_user = "SELECT * FROM user_table WHERE user_id=?";
+                            $user_table = mysqli_execute_query($connection, $sql_user, [$from_user_id_1]);
                             $row_user = mysqli_fetch_assoc($user_table);
                 ?>
 
@@ -246,8 +246,8 @@
 
             
         <?php
-            $sql_2 = "SELECT * FROM house_table WHERE house_id='$house_id'";
-            $house_table = mysqli_query($connection, $sql_2);
+            $sql_2 = "SELECT * FROM house_table WHERE house_id=?";
+            $house_table = mysqli_execute_query($connection, $sql_2, [$house_id]);
 
             $row_2 = mysqli_fetch_assoc($house_table);
             $house_name = $row_2['house_name'];
@@ -259,8 +259,8 @@
             $_SESSION['house_price'] = $house_price;
             $_SESSION['to_user_id'] = $to_user_id;
 
-            $sql_rating = "SELECT * FROM house_rating_table WHERE from_user_id='$from_user_id' AND house_id='$house_id'";
-            $house_rating = mysqli_query($connection, $sql_rating);
+            $sql_rating = "SELECT * FROM house_rating_table WHERE from_user_id=? AND house_id=?";
+            $house_rating = mysqli_execute_query($connection, $sql_rating, [$from_user_id, $house_id]);
             $row_rating = mysqli_fetch_assoc($house_rating);
             
             $rating = 1;
@@ -308,8 +308,8 @@
 
             
                 <?php
-                    $sql_3 = "SELECT * FROM house_table WHERE house_name REGEXP '$house_name' OR house_price REGEXP '$house_price' OR house_location REGEXP '$house_location' ORDER BY house_price";
-                    $house_table = mysqli_query($connection, $sql_3);
+                    $sql_3 = "SELECT * FROM house_table WHERE house_name LIKE CONCAT('%', ?, '%') OR house_price LIKE CONCAT('%', ?, '%') OR house_location LIKE CONCAT('%', ?, '%') ORDER BY house_price";
+                    $house_table = mysqli_execute_query($connection, $sql_3, [$house_name, $house_price, $house_location]);
                     $row = mysqli_fetch_assoc($house_table);
 
                     

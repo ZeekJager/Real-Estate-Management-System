@@ -5,8 +5,8 @@
     $user_id = $_SESSION['user_id'];
 
     if(isset($_SESSION['user_id'])){
-        $sql_notifications = "SELECT * FROM house_review WHERE to_user_id='$user_id' AND viewed='0'";
-        $notifications_table = mysqli_query($connection, $sql_notifications);
+        $sql_notifications = "SELECT * FROM house_review WHERE to_user_id=? AND viewed='0'";
+        $notifications_table = mysqli_execute_query($connection, $sql_notifications, [$user_id]);
 
         if(mysqli_num_rows($notifications_table) > 0){
             $i = 0;
@@ -17,8 +17,8 @@
             $_SESSION['number_of_notifications'] = $i;
         }
 
-        $sql = "SELECT * FROM user_table WHERE user_id='$user_id'";
-        $user_table = mysqli_query($connection, $sql);
+        $sql = "SELECT * FROM user_table WHERE user_id=?";
+        $user_table = mysqli_execute_query($connection, $sql, [$user_id]);
 
         $row = mysqli_fetch_assoc($user_table);
 ?>

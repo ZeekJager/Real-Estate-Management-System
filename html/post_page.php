@@ -81,8 +81,8 @@
 
 
             <?php
-                $sql_user = "SELECT * FROM user_table WHERE user_id='$from_user_id'";
-                $users_table = mysqli_query($connection, $sql_user);
+                $sql_user = "SELECT * FROM user_table WHERE user_id=?";
+                $users_table = mysqli_execute_query($connection, $sql_user, [$from_user_id]);
                 $row_user = mysqli_fetch_assoc($users_table);
             ?>
 
@@ -118,8 +118,8 @@
                 }
 
 
-                $sql = "SELECT * FROM post_table WHERE post_id='$post_id'";
-                $post_table = mysqli_query($connection, $sql);
+                $sql = "SELECT * FROM post_table WHERE post_id=?";
+                $post_table = mysqli_execute_query($connection, $sql, [$post_id]);
                 
                 if(mysqli_num_rows($post_table) != 0){
                     $row = mysqli_fetch_assoc($post_table);
@@ -127,8 +127,8 @@
                     $post_id = $row['post_id'];
                     $user_id = $row['user_id'];
 
-                    $sql_2 = "SELECT * FROM user_table WHERE user_id='$user_id'";
-                    $user_table = mysqli_query($connection, $sql_2);
+                    $sql_2 = "SELECT * FROM user_table WHERE user_id=?";
+                    $user_table = mysqli_execute_query($connection, $sql_2, [$user_id]);
                     $row_2 = mysqli_fetch_assoc($user_table);
             ?>
 
@@ -143,15 +143,15 @@
 
                     <div class="comment_area">
                         <?php
-                            $sql_comments = "SELECT * FROM post_comment_table WHERE post_id='$post_id'";
-                            $post_comments = mysqli_query($connection, $sql_comments);
+                            $sql_comments = "SELECT * FROM post_comment_table WHERE post_id=?";
+                            $post_comments = mysqli_execute_query($connection, $sql_comments, [$post_id]);
 
                             if(mysqli_num_rows($post_comments) > 0){
                                 while($row_comments = mysqli_fetch_assoc($post_comments)){
                                     $from = $row_comments['from_user_id'];
 
-                                    $sql_commenter = "SELECT * FROM user_table WHERE user_id='$from'";
-                                    $commenter_table = mysqli_query($connection, $sql_commenter);
+                                    $sql_commenter = "SELECT * FROM user_table WHERE user_id=?";
+                                    $commenter_table = mysqli_execute_query($connection, $sql_commenter, [$from]);
                                     $row_commenter = mysqli_fetch_assoc($commenter_table);
                         ?>
 
@@ -207,8 +207,8 @@
 
                 <div class="stat">
                     <?php
-                        $sql_like_checker = "SELECT * FROM post_like_table WHERE from_user_id='$from_user_id' AND post_id='$post_id'";
-                        $post_like_table = mysqli_query($connection, $sql_like_checker);
+                        $sql_like_checker = "SELECT * FROM post_like_table WHERE from_user_id=? AND post_id=?";
+                        $post_like_table = mysqli_execute_query($connection, $sql_like_checker, [$from_user_id, $post_id]);
                     ?>
 
 

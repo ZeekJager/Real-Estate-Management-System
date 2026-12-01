@@ -11,11 +11,11 @@
         $user_email = $_POST['user_email'];
         $user_phone = $_POST['user_phone'];
 
-        $sql = "SELECT * FROM user_table WHERE user_email = '$user_email'";
-        $email_table = mysqli_query($connection, $sql);
+        $sql = "SELECT * FROM user_table WHERE user_email = ?";
+        $email_table = mysqli_execute_query($connection, $sql, [$user_email]);
 
-        $sql_2 = "SELECT * FROM user_table WHERE user_phone = '$user_phone'";
-        $phone_table = mysqli_query($connection, $sql_2);
+        $sql_2 = "SELECT * FROM user_table WHERE user_phone = ?";
+        $phone_table = mysqli_execute_query($connection, $sql_2, [$user_phone]);
 
         if(mysqli_num_rows($email_table) > 0){
             header("Location: ../../html/sign_up_page/user_email_and_phone.php?email_already_exists");

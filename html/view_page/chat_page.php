@@ -31,8 +31,8 @@
 
 
                 <?php
-                    $sql_1 = "SELECT * FROM user_table WHERE user_id='$from_user_id'";
-                    $user_table = mysqli_query($connection, $sql_1);
+                    $sql_1 = "SELECT * FROM user_table WHERE user_id=?";
+                    $user_table = mysqli_execute_query($connection, $sql_1, [$from_user_id]);
                     $row_1 = mysqli_fetch_assoc($user_table);
                 ?>
 
@@ -69,8 +69,8 @@
                             }
                             $receiver_id = $row_2['user_id'];
 
-                            $sql_last_msg = "SELECT * FROM chat_table WHERE from_user_id='$from_user_id' AND to_user_id='$receiver_id' OR from_user_id='$receiver_id' AND to_user_id='$from_user_id' ORDER BY id DESC";
-                            $last_msg = mysqli_query($connection, $sql_last_msg);
+                            $sql_last_msg = "SELECT * FROM chat_table WHERE from_user_id=? AND to_user_id=? OR from_user_id=? AND to_user_id=? ORDER BY id DESC";
+                            $last_msg = mysqli_execute_query($connection, $sql_last_msg, [$from_user_id, $receiver_id, $receiver_id, $from_user_id]);
                             $row_last_msg = mysqli_fetch_assoc($last_msg);
                 ?>
 
@@ -125,8 +125,8 @@
             <div class="top">
 
                 <?php
-                    $sql_3 = "SELECT * FROM user_table WHERE user_id = '$to_user_id'";
-                    $user_table_3 = mysqli_query($connection, $sql_3);
+                    $sql_3 = "SELECT * FROM user_table WHERE user_id = ?";
+                    $user_table_3 = mysqli_execute_query($connection, $sql_3, [$to_user_id]);
                     $row_3 = mysqli_fetch_assoc($user_table_3);
                 ?>
 
@@ -146,8 +146,8 @@
                     $sql_4 = "SELECT * FROM chat_table";
                     $chat_table = mysqli_query($connection, $sql_4);
 
-                    $sql_exists = "SELECT * FROM chat_table WHERE from_user_id='$from_user_id' AND to_user_id='$to_user_id' OR from_user_id='$to_user_id' AND to_user_id='$from_user_id'";
-                    $chat_exists = mysqli_query($connection, $sql_exists);
+                    $sql_exists = "SELECT * FROM chat_table WHERE from_user_id=? AND to_user_id=? OR from_user_id=? AND to_user_id=?";
+                    $chat_exists = mysqli_execute_query($connection, $sql_exists, [$from_user_id, $to_user_id, $to_user_id, $from_user_id]);
 
                     if(mysqli_num_rows($chat_exists) > 0){
                         while($row_4 = mysqli_fetch_assoc($chat_table)){

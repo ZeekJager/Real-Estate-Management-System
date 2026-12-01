@@ -84,8 +84,8 @@
                         while($row = mysqli_fetch_assoc($house_table)){
                             $house_uploader_id = $row['user_id'];
 
-                            $sql_2 = "SELECT * FROM user_table WHERE user_id=$house_uploader_id";
-                            $house_uploader = mysqli_query($connection, $sql_2);
+                            $sql_2 = "SELECT * FROM user_table WHERE user_id=?";
+                            $house_uploader = mysqli_execute_query($connection, $sql_2, [$house_uploader_id]);
                             $row_2 = mysqli_fetch_assoc($house_uploader);
                 ?>
 

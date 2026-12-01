@@ -29,8 +29,8 @@
                 $last_name = $_POST['last_name'];
                 $email = $_POST['email'];
 
-                $sql = "SELECT * FROM user_table WHERE user_id='$to_user_id'";
-                $saler_table = mysqli_query($connection, $sql);
+                $sql = "SELECT * FROM user_table WHERE user_id=?";
+                $saler_table = mysqli_execute_query($connection, $sql, [$to_user_id]);
                 $row = mysqli_fetch_assoc($saler_table);
 
                 $saler_chapa_api_key = $row['user_chapa_api_key'];

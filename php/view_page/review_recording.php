@@ -21,17 +21,17 @@
     if(isset($_POST['submit'])){
         $house_review = $_POST['house_review'];
         
-        $sql_1 = "INSERT INTO house_review (from_user_id, house_review, house_id, to_user_id, date) VALUES ('$from_user_id', '$house_review', '$house_id', '$to_user_id', current_date())";
-        $house_review_table = mysqli_query($connection, $sql_1);
+        $sql_1 = "INSERT INTO house_review (from_user_id, house_review, house_id, to_user_id, date) VALUES (?, ?, ?, ?, current_date())";
+        $house_review_table = mysqli_execute_query($connection, $sql_1, [$from_user_id, $house_review, $house_id, $to_user_id]);
         echo "out";
 
-        $sql_2 = "SELECT * FROM house_table WHERE house_id='$house_id'";
-        $house_table = mysqli_query($connection, $sql_2);
+        $sql_2 = "SELECT * FROM house_table WHERE house_id=?";
+        $house_table = mysqli_execute_query($connection, $sql_2, [$house_id]);
         $row = mysqli_fetch_assoc($house_table);
         $house_review_1 = $row['house_review_number'] + 1;
 
-        $sql_3 = "UPDATE house_table SET house_review_number='$house_review_1' WHERE house_id='$house_id'";
-        $update_house_review = mysqli_query($connection, $sql_3);
+        $sql_3 = "UPDATE house_table SET house_review_number=? WHERE house_id=?";
+        $update_house_review = mysqli_execute_query($connection, $sql_3, [$house_review_1, $house_id]);
                 
         if($house_review_table == true){
             header("Location: ../../html/view_page/view_page.php?house_id= $house_id");
