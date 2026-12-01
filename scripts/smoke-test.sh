@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Smoke test: request every main page (logged out, then logged in as a seed
+# user) and fail on HTTP 5xx or a PHP fatal error in the app container log.
+set -euo pipefail
+
+BASE="${1:-http://localhost:8000}"
+JAR="$(mktemp)"
+fail=0
+
+check() {
+  local path="$1" expect="$2"
+  local code
+  code=$(curl -s -o /dev/null -w '%{http_code}' -b "$JAR" -c "$JAR" "$BASE/$path")
+  if [[ ! "$code" =~ ^($expect)$ ]]; then
+    echo "FAIL $path -> $code (expected $expect)"
+    fail=1
+  else
+    echo "ok   $path -> $code"
+  fi
+}
+
+echo "== logged out"
+check "" "302"
+check "html/index.php" "200"
+check "html/log_in_page.php" "200"
+check "html/contact_page.php" "200"
+check "html/sign_up_page/first_and_last_name.php" "200"
+check "html/home_page.php" "200|302"
+check "html/user_page/dash_board_page.php" "200|302"
+check "database/ethiohomes_data_base.sql" "403|404"
+check ".env.example" "403|404"
+
+echo "== log in as seed user"
+curl -s -o /dev/null -b "$JAR" -c "$JAR" "$BASE/html/log_in_page.php"
+code=$(curl -s -o /dev/null -w '%{http_code}' -b "$JAR" -c "$JAR" \
+  --data-urlencode "user_name=${SMOKE_USER:-Eyasu}" \
+  --data-urlencode "user_password=${SMOKE_PASSWORD:-eyasu12345}" \
+  --data-urlencode "log_in=" \
+  "$BASE/php/log_in_page/log_in_page.php")
+[[ "$code" == "302" ]] || { echo "FAIL login -> $code"; fail=1; }
+
+echo "== logged in"
+for page in html/home_page.php html/all_page.php html/buy_page.php html/rent_page.php html/post_page.php \
+            html/explore_page/all_property_page.php html/explore_page/featured_property_page.php \
+            html/explore_page/latest_property_page.php \
+            html/user_page/dash_board_page.php html/user_page/houses_page.php html/user_page/houses_for_sale.php \
+            html/user_page/houses_for_rent.php html/user_page/notification_page.php html/user_page/post_page.php \
+            html/user_page/profile_page.php html/user_page/update_page.php html/user_page/upload_page.php \
+            "html/view_page/view_page.php?house_id=40" "html/view_page/profile_view_page.php?user_id=3" \
+            "html/view_page/chat_page.php?to_user_id=3"; do
+  check "$page" "200"
+done
+
+if docker compose logs app 2>/dev/null | grep -E "PHP Fatal error|PHP Parse error"; then
+  echo "FAIL: PHP fatal errors in app log"
+  fail=1
+fi
+
+rm -f "$JAR"
+exit $fail
