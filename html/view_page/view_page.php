@@ -1,365 +1,239 @@
 <?php
     include ("../../php/connection.php");
     session_start();
+    require_once __DIR__ . '/../../php/lib/view.php';
 
-    if(isset($_GET['house_id'])){
-        $house_id = $_GET['house_id'];
+    $house_id = (int) ($_GET['house_id'] ?? 0);
+    $user = current_user_row($connection);
 
-        if(isset($_SESSION['user_id'])){
-            $from_user_id = $_SESSION['user_id'];
-        }
-    }
-    $_SESSION['house_id'] = $house_id;
-?>
+    $house = mysqli_fetch_assoc(mysqli_execute_query(
+        $connection,
+        'SELECT h.*, u.user_name, u.user_image, u.first_name, u.last_name, u.user_online
+           FROM house_table h
+           LEFT JOIN user_table u ON u.user_id = h.user_id
+          WHERE h.house_id = ?',
+        [$house_id]
+    ));
 
-
-
-
-
-<!DOCTYPE html>
-<html>
-<head>
-    <link rel="stylesheet" href="../../css/view_page/view_page.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <title>EthioHomes</title>
-</head>
-<body id="body">
-    <?php
-        if($_SESSION['from_page'] == "index"){ ?>
-            <a href="../index.php" id="arrow"><i class="fa-solid fa-arrow-left" style="color: #00082c; position: absolute; top: 10px; left: 10px; transition: 1s;"></i></a>
-            <?php
-        }
-        else if($_SESSION['from_page'] == "home_page"){ ?>
-            <a href="../home_page.php" id="arrow"><i class="fa-solid fa-arrow-left" style="color: #00082c; position: absolute; top: 10px; left: 10px; transition: 1s;"></i></a>
-            <?php
-        }
-        else if($_SESSION['from_page'] == "all_page"){ ?>
-            <a href="../all_page.php" id="arrow"><i class="fa-solid fa-arrow-left" style="color: #00082c; position: absolute; top: 10px; left: 10px; transition: 1s;"></i></a>
-            <?php
-        }
-        else if($_SESSION['from_page'] == "buy_page"){ ?>
-            <a href="../buy_page.php" id="arrow"><i class="fa-solid fa-arrow-left" style="color: #00082c; position: absolute; top: 10px; left: 10px; transition: 1s;"></i></a>
-            <?php
-        }
-        else if($_SESSION['from_page'] == "rent_page"){ ?>
-            <a href="../rent_page.php" id="arrow"><i class="fa-solid fa-arrow-left" style="color: #00082c; position: absolute; top: 10px; left: 10px; transition: 1s;"></i></a>
-            <?php
-        }
-        else if($_SESSION['from_page'] == "explore_page_all"){ ?>
-            <a href="../explore_page/all_property_page.php" id="arrow"><i class="fa-solid fa-arrow-left" style="color: #00082c; position: absolute; top: 10px; left: 10px; transition: 1s;"></i></a>
-            <?php
-        }
-        else if($_SESSION['from_page'] == "explore_page_featured"){ ?>
-            <a href="../explore_page/featured_property_page.php" id="arrow"><i class="fa-solid fa-arrow-left" style="color: #00082c; position: absolute; top: 10px; left: 10px; transition: 1s;"></i></a>
-            <?php
-        }
-        else if($_SESSION['from_page'] == "explore_page_latest"){ ?>
-            <a href="../explore_page/latest_property_page.php" id="arrow"><i class="fa-solid fa-arrow-left" style="color: #00082c; position: absolute; top: 10px; left: 10px; transition: 1s;"></i></a>
-            <?php
-        }
-    ?>
-    
-
-    <div class="div_top" id="div_top" onclick="scale_image_down()"></div>
-    <div class="div_top_2" id="div_top_2" onclick="scale_rating_box_down()"></div>
-
-
-
-
-    
-    <div class="rating" id="rating">
-        <h1>Give Rating</h1>
-
-        <form action="../../php/view_page/rating_recording.php?house_id=<?php echo $house_id; ?>" method="post">
-            <p>
-                <input type="radio" id="rating1" name="rating" value="1" style="display: none;">
-                <input type="radio" id="rating2" name="rating" value="2" style="display: none;">
-                <input type="radio" id="rating3" name="rating" value="3" style="display: none;">
-                <input type="radio" id="rating4" name="rating" value="4" style="display: none;">
-                <input type="radio" id="rating5" name="rating" value="5" style="display: none;">
-                <label for="rating1"><i class="fa-regular fa-star" style="cursor: pointer; font-size: 30px; margin-right: 5px;" id="rating_1" onclick="rating_11()"></i></label>
-                <label for="rating2"><i class="fa-regular fa-star" style="cursor: pointer; font-size: 30px; margin-right: 5px;" id="rating_2" onclick="rating_22()"></i></label>
-                <label for="rating3"><i class="fa-regular fa-star" style="cursor: pointer; font-size: 30px; margin-right: 5px;" id="rating_3" onclick="rating_33()"></i></label>
-                <label for="rating4"><i class="fa-regular fa-star" style="cursor: pointer; font-size: 30px; margin-right: 5px;" id="rating_4" onclick="rating_44()"></i></label>
-                <label for="rating5"><i class="fa-regular fa-star" style="cursor: pointer; font-size: 30px; margin-right: 5px;" id="rating_5" onclick="rating_55()"></i></label>
-            </p>
-            
-            <div>
-                <button type="submit" name="rate">Rate</button>
-                <button type="reset" onclick="scale_rating_box_down()">Cancel</button>
+    if (!$house) {
+        http_response_code(404);
+        page_head('Property not found');
+        site_header('explore', $user, true);
+        ?>
+        <main id="main" class="section" style="padding-top: calc(var(--header-h) + 80px);">
+            <div class="container empty-state">
+                <i class="fa-solid fa-house-circle-xmark" aria-hidden="true"></i>
+                <h1 class="title" style="margin-bottom: 8px;">Property not found</h1>
+                <p>It may have been sold or removed.</p>
+                <p style="margin-top: 20px;"><a class="btn" href="<?= e(app_url('html/explore_page/all_property_page.php')) ?>">Browse properties <span class="btn__icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a></p>
             </div>
-        </form>
+        </main>
+        <?php
+        site_footer();
+        page_end();
+        exit;
+    }
+
+    // The payment pages read these from the session.
+    $_SESSION['house_id'] = $house['house_id'];
+    $_SESSION['house_price'] = $house['house_price'];
+    $_SESSION['to_user_id'] = $house['user_id'];
+    $_SESSION['buy_or_sale'] = (int) $house['buy_or_sale'];
+
+    $for_sale = (int) $house['buy_or_sale'] === 1;
+    $is_owner = $user && (int) $user['user_id'] === (int) $house['user_id'];
+
+    $images = array_values(array_filter([
+        $house['image_1'] ?: $house['house_image'],
+        $house['image_2'], $house['image_3'], $house['image_4'], $house['image_5'],
+    ]));
+    if (!$images) {
+        $images = [''];
+    }
+
+    $reviews = mysqli_fetch_all(mysqli_execute_query(
+        $connection,
+        'SELECT r.*, u.user_name, u.user_image
+           FROM house_review r
+           LEFT JOIN user_table u ON u.user_id = r.from_user_id
+          WHERE r.house_id = ?
+          ORDER BY r.id DESC',
+        [$house_id]
+    ), MYSQLI_ASSOC);
+
+    $already_rated = $user && mysqli_num_rows(mysqli_execute_query(
+        $connection,
+        'SELECT id FROM house_rating_table WHERE from_user_id = ? AND house_id = ?',
+        [$user['user_id'], $house_id]
+    )) > 0;
+
+    // Similar homes: same type, nearest in price.
+    $related = mysqli_fetch_all(mysqli_execute_query(
+        $connection,
+        'SELECT h.*, u.user_name, u.user_image
+           FROM house_table h
+           LEFT JOIN user_table u ON u.user_id = h.user_id
+          WHERE h.house_id <> ? AND h.buy_or_sale = ?
+          ORDER BY ABS(CAST(h.house_price AS SIGNED) - ?) ASC
+          LIMIT 3',
+        [$house_id, $house['buy_or_sale'], (int) $house['house_price']]
+    ), MYSQLI_ASSOC);
+
+    $rating = (float) $house['house_rating'];
+    $owner_name = trim(($house['first_name'] ?? '') . ' ' . ($house['last_name'] ?? '')) ?: ($house['user_name'] ?? 'Owner');
+
+    page_head($house['house_name'] ?: 'Property');
+    site_header($for_sale ? 'buy' : 'rent', $user, true);
+?>
+<main id="main" style="padding-top: calc(var(--header-h) + 32px);">
+    <div class="container">
+        <nav class="row muted" aria-label="Breadcrumb" style="font-size: .88rem; margin-bottom: 20px;">
+            <a href="<?= e(app_url('html/explore_page/all_property_page.php')) ?>">Properties</a>
+            <i class="fa-solid fa-chevron-right" aria-hidden="true" style="font-size: .7rem;"></i>
+            <a href="<?= e(app_url($for_sale ? 'html/buy_page.php' : 'html/rent_page.php')) ?>"><?= $for_sale ? 'For sale' : 'For rent' ?></a>
+            <i class="fa-solid fa-chevron-right" aria-hidden="true" style="font-size: .7rem;"></i>
+            <span aria-current="page"><?= e($house['house_name']) ?></span>
+        </nav>
+
+        <div class="detail">
+            <div>
+                <div class="gallery" data-gallery data-reveal="zoom">
+                    <img src="<?= e(upload_url($images[0])) ?>" alt="<?= e($house['house_name']) ?>" data-gallery-image width="1200" height="675">
+                    <div class="listing-card__chips" style="top: 18px; left: 18px; right: 18px;">
+                        <span class="chip chip--accent"><?= $for_sale ? 'For sale' : 'For rent' ?></span>
+                        <?php if (count($images) > 1): ?>
+                            <span class="chip" data-gallery-count aria-live="polite">1 / <?= count($images) ?></span>
+                        <?php endif; ?>
+                    </div>
+                    <?php if (count($images) > 1): ?>
+                        <div class="gallery__nav">
+                            <button class="icon-btn" type="button" data-gallery-prev aria-label="Previous photo"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+                            <button class="icon-btn" type="button" data-gallery-next aria-label="Next photo"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+                        </div>
+                        <script type="application/json" data-gallery-sources><?= json_encode(array_map('upload_url', $images), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES) ?></script>
+                    <?php endif; ?>
+                </div>
+
+                <section class="panel" style="margin-top: 24px;" data-reveal>
+                    <div class="row row--between">
+                        <div>
+                            <h1 class="title" style="font-size: clamp(1.6rem, 3vw, 2.3rem);"><?= e($house['house_name'] ?: 'Untitled property') ?></h1>
+                            <p class="muted" style="margin-top: 6px;"><i class="fa-solid fa-location-dot accent" aria-hidden="true"></i> <?= e($house['house_location'] ?: 'Location on request') ?> · Listed <?= e($house['date']) ?></p>
+                        </div>
+                        <div class="row">
+                            <span class="stars" role="img" aria-label="Rated <?= e(number_format($rating, 1)) ?> out of 5">
+                                <?php for ($i = 1; $i <= 5; $i++): ?>
+                                    <i class="<?= $rating >= $i ? 'fa-solid fa-star' : ($rating >= $i - 0.5 ? 'fa-solid fa-star-half-stroke' : 'fa-regular fa-star') ?>" aria-hidden="true"></i>
+                                <?php endfor; ?>
+                            </span>
+                            <a class="muted" href="#reviews"><?= e(number_format($rating, 1)) ?> · <?= count($reviews) ?> review<?= count($reviews) === 1 ? '' : 's' ?></a>
+                        </div>
+                    </div>
+
+                    <div class="spec-list" style="margin-top: 24px;">
+                        <div class="spec"><i class="fa-solid fa-bed" aria-hidden="true"></i><strong><?= (int) $house['house_bedroom'] ?></strong><span>Bedrooms</span></div>
+                        <div class="spec"><i class="fa-solid fa-bath" aria-hidden="true"></i><strong><?= (int) $house['house_bathroom'] ?></strong><span>Bathrooms</span></div>
+                        <div class="spec"><i class="fa-solid fa-ruler-combined" aria-hidden="true"></i><strong><?= (int) $house['house_area'] ?> m²</strong><span>Living area</span></div>
+                    </div>
+                </section>
+
+                <section class="panel" id="reviews" data-reveal>
+                    <h2>Reviews</h2>
+                    <?php if ($reviews): ?>
+                        <div>
+                            <?php foreach ($reviews as $review): ?>
+                                <div class="review">
+                                    <img src="<?= e(upload_url($review['user_image'] ?? '', 'user_profile_icon.png')) ?>" alt="" loading="lazy" width="40" height="40">
+                                    <div>
+                                        <strong><?= e($review['user_name'] ?? 'Former member') ?> <span class="muted" style="font-weight: 400; font-size: .8rem;">· <?= e($review['date']) ?></span></strong>
+                                        <p><?= e($review['house_review']) ?></p>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php else: ?>
+                        <p class="muted">No reviews yet. Be the first to share your impression.</p>
+                    <?php endif; ?>
+
+                    <?php if ($user): ?>
+                        <form class="row" style="margin-top: 18px; flex-wrap: nowrap;" action="<?= e(app_url('php/view_page/review_recording.php?house_id=' . $house_id)) ?>" method="post">
+                            <label class="sr-only" for="house_review">Write a review</label>
+                            <input class="input" id="house_review" type="text" name="house_review" maxlength="1000" placeholder="Write a review…" required>
+                            <button class="btn btn--plain" type="submit" name="submit">Post</button>
+                        </form>
+                    <?php else: ?>
+                        <p class="muted" style="margin-top: 14px;"><a class="accent" href="<?= e(app_url('html/log_in_page.php')) ?>">Log in</a> to leave a review.</p>
+                    <?php endif; ?>
+                </section>
+            </div>
+
+            <aside class="sticky">
+                <div class="panel glass" data-reveal="right">
+                    <span class="eyebrow"><?= $for_sale ? 'Asking price' : 'Monthly rent' ?></span>
+                    <div class="listing-card__price" style="font-size: 2.2rem; margin: 8px 0 20px;"><small>ETB</small><?= e(format_price($house['house_price'])) ?></div>
+
+                    <div class="person" style="margin-bottom: 22px;">
+                        <img src="<?= e(upload_url($house['user_image'] ?? '', 'user_profile_icon.png')) ?>" alt="" width="56" height="56">
+                        <div>
+                            <strong><?= e($owner_name) ?></strong>
+                            <span class="muted" style="font-size: .85rem;"><?php if (!empty($house['user_online'])): ?><i class="fa-solid fa-circle accent" style="font-size: .5rem;" aria-hidden="true"></i> Online<?php else: ?>Property owner<?php endif; ?></span>
+                        </div>
+                    </div>
+
+                    <div class="stack">
+                        <?php if ($is_owner): ?>
+                            <a class="btn" href="<?= e(app_url('php/user_page/update_' . ($for_sale ? 'buy' : 'rent') . '_house.php?house_id=' . $house_id)) ?>">Edit listing <span class="btn__icon"><i class="fa-solid fa-pen" aria-hidden="true"></i></span></a>
+                        <?php elseif ($user): ?>
+                            <a class="btn" href="<?= e(app_url('html/view_page/payment_page.php?house_price=' . (int) $house['house_price'])) ?>"><?= $for_sale ? 'Buy this home' : 'Rent this home' ?> <span class="btn__icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a>
+                            <a class="btn btn--ghost" href="<?= e(app_url('html/view_page/chat_page.php?to_user_id=' . (int) $house['user_id'])) ?>">Message owner <span class="btn__icon"><i class="fa-solid fa-comment" aria-hidden="true"></i></span></a>
+                            <a class="btn btn--ghost btn--plain" href="<?= e(app_url('html/view_page/profile_view_page.php?user_id=' . (int) $house['user_id'])) ?>">View owner profile</a>
+                        <?php else: ?>
+                            <a class="btn" href="<?= e(app_url('html/log_in_page.php')) ?>">Log in to buy or chat <span class="btn__icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <?php if ($user && !$is_owner): ?>
+                    <div class="panel" data-reveal="right" style="--delay: .1s">
+                        <h3>Rate this home</h3>
+                        <?php if ($already_rated): ?>
+                            <p class="muted"><i class="fa-solid fa-circle-check accent" aria-hidden="true"></i> Thanks, you've rated this home.</p>
+                        <?php else: ?>
+                            <form class="row row--between" action="<?= e(app_url('php/view_page/rating_recording.php?house_id=' . $house_id)) ?>" method="post">
+                                <fieldset class="rating-input" style="border: 0;">
+                                    <legend class="sr-only">Your rating</legend>
+                                    <?php for ($i = 5; $i >= 1; $i--): ?>
+                                        <input type="radio" id="rate-<?= $i ?>" name="rating" value="<?= $i ?>" required>
+                                        <label for="rate-<?= $i ?>" title="<?= $i ?> star<?= $i > 1 ? 's' : '' ?>"><i class="fa-solid fa-star" aria-hidden="true"></i><span class="sr-only"><?= $i ?> stars</span></label>
+                                    <?php endfor; ?>
+                                </fieldset>
+                                <button class="btn btn--sm btn--plain" type="submit" name="rate">Rate</button>
+                            </form>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
+            </aside>
+        </div>
     </div>
 
-
-
-
-
-    <!--header-->
-    <header>
-
-        
-        <?php
-            $sql_1 = "SELECT * FROM house_table WHERE house_id=?";
-            $image_table = mysqli_execute_query($connection, $sql_1, [$house_id]);
-
-            while($row_1 = mysqli_fetch_assoc($image_table)){
-        ?>
-
-
-        <!--image-->
-        <div class="images" id="images" onclick="scale_image_up()">
-            <img class="arrow_left" src="../../assets/white_arrow_left.png" width="30" height="30">
-            <img class="house_images" src="../../z_databse_assets/<?php if($row_1['image_1']){ echo $row_1['image_1']; } else{ echo "no_image.jpg"; } ?>">
-            <img class="arrow_right" src="../../assets/white_arrow_right.png" width="30" height="30">
-        </div>
-
-        <script>
-            let house_images = document.querySelector('.house_images');
-            let arrow_left = document.querySelector('.arrow_left');
-            let arrow_right = document.querySelector('.arrow_right');
-            let id = 0;
-
-            
-            let images = [];
-            <?php if($row_1['image_1']){?>
-                images[0] = "<?php echo $row_1['image_1']; ?>";
-            <?php } ?>
-
-            <?php if($row_1['image_2']){?>
-                images[1] = "<?php echo $row_1['image_2']; ?>";
-            <?php } ?>
-
-            <?php if($row_1['image_3']){?>
-                images[2] = "<?php echo $row_1['image_3']; ?>";
-            <?php } ?>
-
-            <?php if($row_1['image_4']){?>
-                images[3] = "<?php echo $row_1['image_4']; ?>";
-            <?php } ?>
-
-            <?php if($row_1['image_5']){?>
-                images[4] = "<?php echo $row_1['image_5']; ?>";
-            <?php } ?>
-
-
-            arrow_left.addEventListener('click', ()=>{
-                id--;
-
-                if(id < 0){
-                    id = images.length - 1;
-                }
-
-                slide(id);
-            });
-
-            arrow_right.addEventListener('click', ()=>{
-                id++;
-
-                if(id > images.length - 1){
-                    id = 0;
-                }
-
-                slide(id);
-            });
-
-
-            function slide(id){
-                house_images.setAttribute('src', `../../z_databse_assets/${images[id]}`);
-
-                // house_images.classList.add('image_fade');
-                // setTimeout(()=>{
-                //     house_images.classList.remove('image_fade');
-                // }, 1000);
-            }
-
-        </script>
-
-
-        <?php
-            }
-        ?>
-
-
-        <!--review box-->
-        <div class="review_section" id="review_section">
-            <div class="top">
-                <p>Reviews</p>
-                <p><i class="fa-solid fa-xmark" id="x_button" onclick="hide_review_section()"></i></p>
-            </div>
-
-            <!--review area-->
-            <div class="reviews">
-
-
-                <?php
-                    $sql_review = "SELECT * FROM house_review WHERE house_id=? ORDER BY id DESC";
-                    $review_table = mysqli_execute_query($connection, $sql_review, [$house_id]);
-                    
-                    if(mysqli_num_rows($review_table) > 0){
-                        while($row_review = mysqli_fetch_assoc($review_table)){
-                            $from_user_id_1 = $row_review['from_user_id'];
-
-                            $sql_user = "SELECT * FROM user_table WHERE user_id=?";
-                            $user_table = mysqli_execute_query($connection, $sql_user, [$from_user_id_1]);
-                            $row_user = mysqli_fetch_assoc($user_table);
-                ?>
-
-
-                <!--single review container-->
-                <div class="review">
-                    <img src="../../z_databse_assets/<?php if($row_user['user_image']){ echo $row_user['user_image']; } else{ echo "user_profile_icon.png"; } ?>" width="30" height="30">
-
-                    <div>
-                        <p><?php echo $row_user['user_name']; ?></p>
-                        <p><?php if(!empty($row_review['house_review']) || $row_review['house_review'] != ""){ echo $row_review['house_review']; }else{ echo "N/A"; } ?></p>
+    <?php if ($related): ?>
+        <section class="section">
+            <div class="container">
+                <div class="section-head">
+                    <div data-reveal>
+                        <span class="eyebrow">You may also like</span>
+                        <h2 class="display display--md">Similar homes</h2>
                     </div>
                 </div>
-
-
-                <?php
-                        }
-                    }
-                    else{
-                        ?><div class="style">No reviews yet</div><?php
-                    }
-                ?>
-            </div>
-
-
-            <!--review typing container-->
-            <div class="type_review">
-                <form action="../../php/view_page/review_recording.php?house_id=<?php echo $house_id ?>" method="post">
-                    <input type="text" placeholder="Give a review..." name="house_review">
-                    <button type="submit" name="submit"></button>
-                </form>
-            </div>
-        </div>
-    </header>
-
-
-
-
-
-    <!--main-->
-    <main id="main">
-
-            
-        <?php
-            $sql_2 = "SELECT * FROM house_table WHERE house_id=?";
-            $house_table = mysqli_execute_query($connection, $sql_2, [$house_id]);
-
-            $row_2 = mysqli_fetch_assoc($house_table);
-            $house_name = $row_2['house_name'];
-            $house_price = $row_2['house_price'];
-            $house_location = $row_2['house_location'];
-            $to_user_id = $row_2['user_id'];
-            
-            $_SESSION['house_id'] = $house_id;
-            $_SESSION['house_price'] = $house_price;
-            $_SESSION['to_user_id'] = $to_user_id;
-
-            $sql_rating = "SELECT * FROM house_rating_table WHERE from_user_id=? AND house_id=?";
-            $house_rating = mysqli_execute_query($connection, $sql_rating, [$from_user_id, $house_id]);
-            $row_rating = mysqli_fetch_assoc($house_rating);
-            
-            $rating = 1;
-            if(mysqli_num_rows($house_rating) > 0){
-                $rating = 0;
-            }
-        ?>
-
-
-        <div class="stat">
-            <span><?php if($rating == 1){ ?><i class="fa-regular fa-star" style="filter: drop-shadow(5px 5px 5px black);" onclick="scale_rating_box_up()"></i><?php }else{ ?> <i class="fa-solid fa-star" style="color: yellow; filter: drop-shadow(5px 5px 5px black);"></i><?php } if(!empty($row_2['house_rating']) || $row_2['house_rating'] != 0){ echo $row_2['house_rating']; }else{ echo "No Rating"; } ?></span>
-            <span><i class="fa-solid fa-comments" onclick="show_review_section()"></i><?php if(!empty($row_2['house_review_number']) || $row_2['house_review_number'] != 0){ echo $row_2['house_review_number']; }else{ echo "No Reviews"; } ?></span>
-        </div>
-        
-
-        <p><img src="../../assets/<?php if($row_2['house_status'] == 1){ echo "green_circle.png"; }else{ echo "red_circle.png"; } ?>" width="30" height="30"><?php if(!empty($row_2['house_name']) || $row_2['house_name'] != 0){ echo $row_2['house_name']; }else{ echo "N/A"; } ?></p>
-        <p>ETB <?php if(!empty($row_2['house_price']) || $row_2['house_price'] != 0){ echo number_format((float) $row_2['house_price']); }else{ echo "N/A"; } ?></p>
-        <p><?php if(!empty($row_2['house_bedroom']) || $row_2['house_bedroom'] != 0){ echo $row_2['house_bedroom']; }else{ echo "N/A"; } ?> Bedroom | <?php if(!empty($row_2['house_bathroom']) || $row_2['house_bathroom'] != 0){ echo $row_2['house_bathroom']; }else{ echo "N/A"; } ?> Bathroom |  <?php if(!empty($row_2['house_area']) || $row_2['house_area'] != 0){ echo $row_2['house_area']; }else{ echo "N/A"; } ?>m<sup>2</sup></p>
-
-        <div class="location_and_date">
-            <span><i class="fa-solid fa-location-dot"></i> <?php if(!empty($row_2['house_location']) || $row_2['house_location'] != ""){ echo $row_2['house_location']; }else{ echo "N/A"; } ?></span>
-            <span><i class="fa-solid fa-calendar-days"></i> <?php if(empty($row_2['date']) || $row_2['date'] == "0000-00-00"){ echo "N/A"; }else{ echo $row_2['date']; } ?></span>
-        </div>
-
-        <div class="buttons">
-            <a href="profile_view_page.php?user_id=<?php echo $to_user_id ?>"><i class="fa-solid fa-user"></i>Saler</a>
-            <a href="chat_page.php?to_user_id=<?php echo $to_user_id ?>"><i class="fa-solid fa-comment"></i>Chat</a>
-            <a href="payment_page.php?house_price=<?php echo $house_price ?>"><i class="fa-solid fa-house"></i><?php if($row_2['buy_or_sale'] == 1){ echo "Buy";  $_SESSION['buy_or_sale'] = 1; }else{ echo "Rent";  $_SESSION['buy_or_sale'] = 0; } ?></a>
-        </div>
-    </main>
-
-
-
-
-
-    <!--footer-->
-    <footer id="footer">
-        <div class="top">
-            <p>Related Properties</p>
-            <p>Sorted By Price</p>
-        </div>
-
-
-        <div class="container">
-
-            
-                <?php
-                    $sql_3 = "SELECT * FROM house_table WHERE house_name LIKE CONCAT('%', ?, '%') OR house_price LIKE CONCAT('%', ?, '%') OR house_location LIKE CONCAT('%', ?, '%') ORDER BY house_price";
-                    $house_table = mysqli_execute_query($connection, $sql_3, [$house_name, $house_price, $house_location]);
-                    $row = mysqli_fetch_assoc($house_table);
-
-                    
-                    if(mysqli_num_rows($house_table) > 1){
-                        while($row_3 = mysqli_fetch_assoc($house_table)){
-                            if($row_3['house_id'] == $house_id){
-                                continue;
-                            }
-                ?>
-
-
-                <div class="houses">
-                    <div class="image">
-                        <img src="../../z_databse_assets/<?php if(!empty($row_3['house_image'] || $row_3['house_image'] != "")){ echo $row_3['house_image']; } else{ echo "no_image.jpg"; } ?>">
-                    </div>
-
-                    <div class="details">
-                        <h1><?php if(!empty($row_3['house_name'] || $row_3['house_name'] != "")){ echo $row_3['house_name']; } else{?> N/A <?php } ?></h1><br>
-                        <p>ETB <?php if(!empty($row_3['house_price'] || $row_3['house_price'] != 0)){ echo number_format((float) $row_3['house_price']); } else{?> N/A <?php } ?></p>
-                        <i class="fa-solid fa-location-dot"></i><p><?php if(!empty($row_3['house_location'] || $row_3['house_location'] != "")){ echo $row_3['house_location']; } else{?> N/A <?php } ?></p><br><br>
-                        <i class="fa-solid fa-calendar-days"></i><p><?php if(empty($row_3['date']) || $row_3['date'] == "0000-00-00"){ ?> N/A <?php }else{ echo $row_3['date']; } ?></p><br><br>
-                        <p><?php if(!empty($row_3['house_bedroom'] || $row_3['house_bedroom'] != 0)){ echo $row_3['house_bedroom']; } else{?> N/A <?php } ?> Bedroom | </p>
-                        <p><?php if(!empty($row_3['house_bathroom'] || $row_3['house_bathroom'] != 0)){ echo $row_3['house_bathroom']; } else{?> N/A <?php } ?> Bathroom | </p>
-                        <p><?php if(!empty($row_3['house_area'] || $row_3['house_area'] != 0)){ echo $row_3['house_area']; } else{?> N/A <?php } ?> m<sup>2</sup></p>
-                        <a href="../view_page/view_page.php?house_id=<?php echo $row_3['house_id']; ?>">View</a>
-                    </div>
+                <div class="listing-grid listing-grid--3" data-stagger>
+                    <?php foreach ($related as $item) {
+                        listing_card($item, ['user_name' => $item['user_name'], 'user_image' => $item['user_image']]);
+                    } ?>
                 </div>
-
-
-                <?php
-                        }
-                    }
-                    else{
-                        ?>
-                        <style>
-                            footer .container{
-                                display: block;
-                            }
-                        </style>
-
-                        <div class="style">No related properties yet</div><?php
-                    }
-                ?>
             </div>
-    </footer>
-
-
-
-
-
-    <script src="../../js/view_page/view_page.js"></script>
-</body>
-</html>
+        </section>
+    <?php endif; ?>
+</main>
+<?php
+site_footer();
+page_end();

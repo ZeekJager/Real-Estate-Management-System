@@ -1036,6 +1036,39 @@ body.nav-open .menu-toggle i::before {
 }
 
 /* ---------- toolbar / filters ---------- */
+.filter-bar {
+    display: grid;
+    grid-template-columns: minmax(220px, 2fr) repeat(3, minmax(110px, 1fr)) minmax(180px, 1.3fr) auto;
+    gap: 14px;
+    align-items: end;
+    margin-top: 36px;
+    padding: 18px;
+}
+
+.filter-bar__submit {
+    height: 50px;
+}
+
+@media (max-width: 1100px) {
+    .filter-bar {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .filter-bar__search {
+        grid-column: 1 / -1;
+    }
+
+    .filter-bar__submit {
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
+}
+
+.is-listening {
+    color: var(--accent) !important;
+    animation: float 1s ease-in-out infinite;
+}
+
 .toolbar {
     display: flex;
     flex-wrap: wrap;
