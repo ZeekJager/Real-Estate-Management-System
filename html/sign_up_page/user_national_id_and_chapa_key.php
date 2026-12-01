@@ -1,36 +1,24 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <link rel="stylesheet" href="../../css/sign_up_page/first_and_last_name.css">
-    <title>EthioHomes</title>
-</head>
-<body>
-    <div class="container">
-        <img src="../../assets/logo.png" width="60" height="60">
+<?php
+    include ("../../php/connection.php");
+    session_start();
+    require_once __DIR__ . '/../../php/lib/view.php';
 
-        <div class="texts_and_inputs">
-            <div class="texts">
-                <h1>User Identification</h1>
-                <p>Enter your national ID and chapa API key</p>
-            </div>
-
-            <div class="inputs">
-
-
-                <?php
-                    if(isset($_GET['user_national_id_already_exists'])){
-                        ?><style>form{position: relative;}button{position: absolute; bottom: 0; right: 0;}</style><div style="color: red; text-align: center; margin-bottom: 15px;">National ID already exists, Please try again</div><?php
-                    }
-                ?>
-
-                
-                <form action="../../php/sign_up_page/user_national_id_and_chapa_key.php" method="post">
-                    <input type="number" placeholder="National ID(6 digit)" name="user_national_id" required><br>
-                    <input type="text" placeholder="Chapa API Key (optional)" name="user_chapa_api_key"><br><br>
-                    <button type="submit" name="next_5">Next</button>
+    auth_start('Verify your identity', 'Your national ID keeps the marketplace trustworthy. Sellers can add a Chapa key to receive payments.', 6, 'house_with_orange_lights.jpeg');
+    alerts_from_query([
+        'user_national_id_already_exists' => ['error', 'An account with that national ID already exists.'],
+    ]);
+?>
+                <form class="form-grid" action="../../php/sign_up_page/user_national_id_and_chapa_key.php" method="post">
+                    <div class="field">
+                        <label for="user_national_id">National ID number</label>
+                        <input id="user_national_id" type="text" name="user_national_id" inputmode="numeric" pattern="[0-9]{6,20}" required autofocus>
+                    </div>
+                    <div class="field">
+                        <label for="user_chapa_api_key">Chapa public key <span class="muted">(optional, for sellers)</span></label>
+                        <input id="user_chapa_api_key" type="text" name="user_chapa_api_key" autocomplete="off" placeholder="CHAPUBK-…">
+                    </div>
+                    <button class="btn" type="submit" name="next_5" style="justify-self: start; margin-top: 8px;">Continue <span class="btn__icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></button>
                 </form>
-            </div>
-        </div>
-    </div>
-</body>
-</html>
+
+                <p class="muted" style="margin-top: 22px; font-size: .9rem;">Already have an account? <a class="accent" href="../log_in_page.php">Log in</a></p>
+<?php auth_end(); ?>

@@ -1,40 +1,29 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <link rel="stylesheet" href="../../css/sign_up_page/first_and_last_name.css">
-    <title>EthioHomes</title>
-</head>
-<body>
-    <div class="container">
-        <img src="../../assets/logo.png" width="60" height="60">
+<?php
+    include ("../../php/connection.php");
+    session_start();
+    require_once __DIR__ . '/../../php/lib/view.php';
 
-        <div class="texts_and_inputs">
-            <div class="texts">
-                <h1>User Crediential</h1>
-                <p>Enter user name and password</p>
-            </div>
-
-            <div class="inputs">
-
-
-                <?php
-                    if(isset($_GET['user_name_already_exists'])){
-                        ?><style>form{position: relative;}button{position: absolute; bottom: 0; right: 0;}</style><div style="color: red; text-align: center; margin-bottom: 15px;">User name already exists, Please try again</div><?php
-                    }
-
-                    if(isset($_GET['password_length_too_short'])){
-                        ?><style>form{position: relative;}button{position: absolute; bottom: 0; right: 0;}</style><div style="color: red; text-align: center; margin-bottom: 15px;">Password length should be 8 characters minimum</div><?php
-                    }
-                ?>
-
-                
-                <form action="../../php/sign_up_page/user_name_and_password.php" method="post">
-                    <input type="text" placeholder="User Name" name="user_name" required><br>
-                    <input type="password" placeholder="Password" name="user_password" required><br><br>
-                    <button type="submit" name="next_2">Next</button>
+    auth_start('Choose your login', 'Pick a user name and a password of at least 8 characters.', 2, 'house_with_orange_lights.jpeg');
+    alerts_from_query([
+        'user_name_already_exists'  => ['error', 'That user name is taken. Try another.'],
+        'password_length_too_short' => ['error', 'Your password needs at least 8 characters.'],
+    ]);
+?>
+                <form class="form-grid" action="../../php/sign_up_page/user_name_and_password.php" method="post">
+                    <div class="field">
+                        <label for="user_name">User name</label>
+                        <input id="user_name" type="text" name="user_name" autocomplete="username" required autofocus>
+                    </div>
+                    <div class="field">
+                        <label for="user_password">Password</label>
+                        <div class="input-icon">
+                            <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                            <input id="user_password" type="password" name="user_password" minlength="8" autocomplete="new-password" required>
+                            <button class="toggle" type="button" data-toggle-password="user_password" aria-label="Show password" aria-pressed="false"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
+                        </div>
+                    </div>
+                    <button class="btn" type="submit" name="next_2" style="justify-self: start; margin-top: 8px;">Continue <span class="btn__icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></button>
                 </form>
-            </div>
-        </div>
-    </div>
-</body>
-</html>
+
+                <p class="muted" style="margin-top: 22px; font-size: .9rem;">Already have an account? <a class="accent" href="../log_in_page.php">Log in</a></p>
+<?php auth_end(); ?>

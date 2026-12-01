@@ -1,26 +1,10 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <link rel="stylesheet" href="../../css/sign_up_page/first_and_last_name.css">
-    <title>EthioHomes</title>
-</head>
-<body>
-    <div class="container">
-        <img src="../../assets/logo.png" width="60" height="60">
+<?php
+    include ("../../php/connection.php");
+    session_start();
+    require_once __DIR__ . '/../../php/lib/view.php';
 
-        <div class="texts_and_inputs">
-            <div class="texts">
-                <h1>Account Created</h1>
-                <p>Your account is created successfully</p>
-            </div>
-
-            <div class="inputs">
-                <form action="../log_in_page.php" method="post">
-                    <h1 style="color: blue; margin-bottom: 100px;">Signed Up</h1>
-                    <button type="submit" name="next_1">Next</button>
-                </form>
-            </div>
-        </div>
-    </div>
-</body>
-</html>
+    auth_start('Welcome to EthioHomes', 'Your account is ready. Log in to start exploring, saving and listing homes.', null, 'woman_spreading_her_arm.jpg', 'Account created');
+?>
+                <div class="alert alert--success" role="status" style="margin-bottom: 20px;"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Account created successfully.</div>
+                <a class="btn" href="../log_in_page.php?account_created">Log in <span class="btn__icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a>
+<?php auth_end(); ?>

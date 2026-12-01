@@ -1,36 +1,24 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <link rel="stylesheet" href="../../css/sign_up_page/first_and_last_name.css">
-    <title>EthioHomes</title>
-</head>
-<body>
-    <div class="container">
-        <img src="../../assets/logo.png" width="60" height="60">
+<?php
+    include ("../../php/connection.php");
+    session_start();
+    require_once __DIR__ . '/../../php/lib/view.php';
 
-        <div class="texts_and_inputs">
-            <div class="texts">
-                <h1>Verify Info</h1>
-                <p>Enter the codes sent</p>
-            </div>
-
-            <div class="inputs">
-
-
-                <?php
-                    if(isset($_GET['invalid_verification_code'])){
-                        ?><style>form{position: relative;}button{position: absolute; bottom: 0; right: 0;}</style><div style="color: red; text-align: center; margin-bottom: 15px;">Invalid E-mail and/or SMS verification code</div><?php
-                    }
-                ?>
-
-
-                <form action="../../php/sign_up_page/verify_email_and_phone.php" method="post">
-                    <input type="number" placeholder="E-mail code" name="email_code" required><br>
-                    <input type="number" placeholder="SMS code" name="sms_code" value="123456" disabled  required style="cursor: no-drop;"><br><br>
-                    <button type="submit" name="next_code">Next</button>
+    auth_start('Verify it\'s you', 'Enter the 6-digit codes we sent to your email and phone.', 4, 'house_with_orange_lights.jpeg');
+    alerts_from_query([
+        'invalid_verification_code' => ['error', 'Those codes don\'t match. Check them and try again.'],
+    ]);
+?>
+                <form class="form-grid" action="../../php/sign_up_page/verify_email_and_phone.php" method="post">
+                    <div class="field">
+                        <label for="email_code">Email code</label>
+                        <input id="email_code" type="text" name="email_code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus>
+                    </div>
+                    <div class="field">
+                        <label for="sms_code">SMS code</label>
+                        <input id="sms_code" type="text" name="sms_code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required>
+                    </div>
+                    <button class="btn" type="submit" name="next_code" style="justify-self: start; margin-top: 8px;">Continue <span class="btn__icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></button>
                 </form>
-            </div>
-        </div>
-    </div>
-</body>
-</html>
+
+                <p class="muted" style="margin-top: 22px; font-size: .9rem;">Already have an account? <a class="accent" href="../log_in_page.php">Log in</a></p>
+<?php auth_end(); ?>

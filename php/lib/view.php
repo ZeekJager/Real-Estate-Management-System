@@ -245,6 +245,64 @@ function alert(string $type, string $message): void
     <?php
 }
 
+/** Shows the first alert whose query-string key is present: [key => [type, message]]. */
+function alerts_from_query(array $messages): void
+{
+    foreach ($messages as $key => [$type, $message]) {
+        if (isset($_GET[$key])) {
+            alert($type, $message);
+            return;
+        }
+    }
+}
+
+const SIGN_UP_STEPS = 8;
+
+/**
+ * Opens the split-screen auth layout (photo left, form card right).
+ * $step is the sign-up step number (1-8) or null for pages outside the flow.
+ */
+function auth_start(string $title, string $subtitle, ?int $step = null, string $image = 'house_with_orange_lights.jpeg', string $eyebrow = ''): void
+{
+    page_head($title);
+    site_header('', null, true);
+    ?>
+    <main id="main" class="auth">
+        <div class="auth__visual" aria-hidden="true">
+            <img src="<?= e(asset_url($image)) ?>" alt="">
+            <div class="auth__quote">
+                <span class="eyebrow">EthioHomes</span>
+                <p class="display display--md" style="margin-top: 14px;">Find the place<br>that feels <span class="accent">right.</span></p>
+            </div>
+        </div>
+        <div class="auth__panel">
+            <div class="form-card glass">
+                <?php if ($step !== null): ?>
+                    <div class="steps" role="progressbar" aria-label="Sign-up progress" aria-valuemin="1" aria-valuemax="<?= SIGN_UP_STEPS ?>" aria-valuenow="<?= $step ?>">
+                        <?php for ($i = 1; $i <= SIGN_UP_STEPS; $i++): ?>
+                            <span<?= $i <= $step ? ' class="is-done"' : '' ?>></span>
+                        <?php endfor; ?>
+                    </div>
+                    <span class="eyebrow">Step <?= $step ?> of <?= SIGN_UP_STEPS ?></span>
+                <?php elseif ($eyebrow !== ''): ?>
+                    <span class="eyebrow"><?= e($eyebrow) ?></span>
+                <?php endif; ?>
+                <h1 class="title" style="font-size: 2rem;"><?= e($title) ?></h1>
+                <p class="muted" style="margin-bottom: 24px;"><?= e($subtitle) ?></p>
+    <?php
+}
+
+/** Closes the auth layout opened by auth_start(). */
+function auth_end(): void
+{
+    ?>
+            </div>
+        </div>
+    </main>
+    <?php
+    page_end();
+}
+
 /** Loads the logged-in user's row, or null for visitors. */
 function current_user_row(mysqli $connection): ?array
 {
