@@ -17,7 +17,7 @@
 
         $house_name = $_POST['house_name'];
         $house_price = $_POST['house_price'];
-        $house_price_formated = number_format($house_price);
+        $house_price_formated = (int) str_replace(',', '', $house_price);
         $house_location = $_POST['house_location'];
         $house_bedroom = $_POST['house_bedroom'];
         $house_bathroom = $_POST['house_bathroom'];

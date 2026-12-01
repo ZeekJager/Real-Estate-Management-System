@@ -138,7 +138,7 @@
 
                 <div id="details">
                     <h1><?php if(!empty($row['house_name'] || $row['house_name'] != "")){ echo $row['house_name']; } else{?> N/A <?php } ?></h1><br>
-                    <p>ETB <?php if(!empty($row['house_price'] || $row['house_price'] != 0)){ echo $row['house_price']; } else{?> N/A <?php } ?></p>
+                    <p>ETB <?php if(!empty($row['house_price'] || $row['house_price'] != 0)){ echo number_format((float) $row['house_price']); } else{?> N/A <?php } ?></p>
                     <i class="fa-solid fa-location-dot"></i><p><?php if(!empty($row['house_location'] || $row['house_location'] != "")){ echo $row['house_location']; } else{?> N/A <?php } ?></p><br><br>
                     <i class="fa-solid fa-calendar-days"></i><p><?php if(empty($row['date']) || $row['date'] == "0000-00-00"){ ?> N/A <?php }else{ echo $row['date']; } ?></p><br><br>
                     <p><?php if(!empty($row['house_bedroom'] || $row['house_bedroom'] != 0)){ echo $row['house_bedroom']; } else{?> N/A <?php } ?> Bedroom | <?php if(!empty($row['house_bathroom'] || $row['house_bathroom'] != 0)){ echo $row['house_bathroom']; } else{?> N/A <?php } ?> Bathroom | <?php if(!empty($row['house_area'] || $row['house_area'] != 0)){ echo $row['house_area']; } else{?> N/A <?php } ?> m<sup>2</sup></p>

@@ -277,7 +277,7 @@
         
 
         <p><img src="../../assets/<?php if($row_2['house_status'] == 1){ echo "green_circle.png"; }else{ echo "red_circle.png"; } ?>" width="30" height="30"><?php if(!empty($row_2['house_name']) || $row_2['house_name'] != 0){ echo $row_2['house_name']; }else{ echo "N/A"; } ?></p>
-        <p>ETB <?php if(!empty($row_2['house_price']) || $row_2['house_price'] != 0){ echo $row_2['house_price']; }else{ echo "N/A"; } ?></p>
+        <p>ETB <?php if(!empty($row_2['house_price']) || $row_2['house_price'] != 0){ echo number_format((float) $row_2['house_price']); }else{ echo "N/A"; } ?></p>
         <p><?php if(!empty($row_2['house_bedroom']) || $row_2['house_bedroom'] != 0){ echo $row_2['house_bedroom']; }else{ echo "N/A"; } ?> Bedroom | <?php if(!empty($row_2['house_bathroom']) || $row_2['house_bathroom'] != 0){ echo $row_2['house_bathroom']; }else{ echo "N/A"; } ?> Bathroom |  <?php if(!empty($row_2['house_area']) || $row_2['house_area'] != 0){ echo $row_2['house_area']; }else{ echo "N/A"; } ?>m<sup>2</sup></p>
 
         <div class="location_and_date">
@@ -328,7 +328,7 @@
 
                     <div class="details">
                         <h1><?php if(!empty($row_3['house_name'] || $row_3['house_name'] != "")){ echo $row_3['house_name']; } else{?> N/A <?php } ?></h1><br>
-                        <p>ETB <?php if(!empty($row_3['house_price'] || $row_3['house_price'] != 0)){ echo $row_3['house_price']; } else{?> N/A <?php } ?></p>
+                        <p>ETB <?php if(!empty($row_3['house_price'] || $row_3['house_price'] != 0)){ echo number_format((float) $row_3['house_price']); } else{?> N/A <?php } ?></p>
                         <i class="fa-solid fa-location-dot"></i><p><?php if(!empty($row_3['house_location'] || $row_3['house_location'] != "")){ echo $row_3['house_location']; } else{?> N/A <?php } ?></p><br><br>
                         <i class="fa-solid fa-calendar-days"></i><p><?php if(empty($row_3['date']) || $row_3['date'] == "0000-00-00"){ ?> N/A <?php }else{ echo $row_3['date']; } ?></p><br><br>
                         <p><?php if(!empty($row_3['house_bedroom'] || $row_3['house_bedroom'] != 0)){ echo $row_3['house_bedroom']; } else{?> N/A <?php } ?> Bedroom | </p>
