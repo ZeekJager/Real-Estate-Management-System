@@ -303,6 +303,81 @@ function auth_end(): void
     page_end();
 }
 
+/**
+ * Opens the member area layout: sidebar navigation plus a page title bar.
+ * $active is the sidebar key; $actions is optional HTML for the title bar.
+ */
+function member_start(mysqli $connection, array $user, string $active, string $title, string $subtitle = '', string $actions = ''): void
+{
+    $unread = (int) mysqli_fetch_row(mysqli_execute_query(
+        $connection,
+        "SELECT COUNT(*) FROM house_review WHERE to_user_id = ? AND viewed = '0'",
+        [$user['user_id']]
+    ))[0];
+
+    $links = [
+        'dashboard'     => ['fa-gauge-high', 'Dashboard', 'html/user_page/dash_board_page.php'],
+        'listings'      => ['fa-house', 'My listings', 'html/user_page/houses_page.php'],
+        'upload'        => ['fa-circle-plus', 'List a home', 'html/user_page/upload_page.php'],
+        'videos'        => ['fa-clapperboard', 'Video tours', 'html/user_page/post_page.php'],
+        'notifications' => ['fa-bell', 'Notifications', 'html/user_page/notification_page.php'],
+        'profile'       => ['fa-user', 'Profile', 'html/user_page/profile_page.php'],
+        'settings'      => ['fa-user-pen', 'Edit profile', 'html/user_page/update_page.php'],
+    ];
+
+    page_head($title);
+    ?>
+    <div class="app">
+        <aside class="sidebar" id="member-nav" aria-label="Member area">
+            <a class="brand" href="<?= e(app_url('html/home_page.php')) ?>">
+                <span class="brand__name">ETHIO<span>HOMES</span></span>
+                <span class="brand__tag">Members</span>
+            </a>
+            <nav class="sidebar__nav">
+                <?php foreach ($links as $key => [$icon, $label, $path]): ?>
+                    <a class="sidebar__link" href="<?= e(app_url($path)) ?>"<?= $key === $active ? ' aria-current="page"' : '' ?>>
+                        <i class="fa-solid <?= e($icon) ?>" aria-hidden="true"></i> <?= e($label) ?>
+                        <?php if ($key === 'notifications' && $unread > 0): ?><span class="badge" aria-label="<?= $unread ?> unread"><?= $unread ?></span><?php endif; ?>
+                    </a>
+                <?php endforeach; ?>
+            </nav>
+            <div class="sidebar__foot stack">
+                <a class="sidebar__link" href="<?= e(app_url('html/home_page.php')) ?>"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to site</a>
+                <a class="sidebar__link" href="<?= e(app_url('php/user_page/log_out.php')) ?>"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Log out</a>
+                <div class="person" style="padding: 12px 6px 0; border-top: 1px solid var(--line);">
+                    <img src="<?= e(upload_url($user['user_image'] ?? '', 'user_profile_icon.png')) ?>" alt="" width="56" height="56" style="width: 40px; height: 40px;">
+                    <div style="min-width: 0;">
+                        <strong style="font-size: .9rem;"><?= e($user['user_name']) ?></strong>
+                        <span class="muted" style="font-size: .78rem; display: block; overflow: hidden; text-overflow: ellipsis;"><?= e($user['user_email']) ?></span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main id="main" class="app__main">
+            <div class="app__top" data-reveal>
+                <div class="row" style="gap: 16px;">
+                    <button class="icon-btn app__menu" type="button" data-menu-toggle aria-controls="member-nav" aria-expanded="false" aria-label="Menu"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+                    <div>
+                        <h1><?= e($title) ?></h1>
+                        <?php if ($subtitle !== ''): ?><p class="muted"><?= e($subtitle) ?></p><?php endif; ?>
+                    </div>
+                </div>
+                <?php if ($actions !== ''): ?><div class="row"><?= $actions ?></div><?php endif; ?>
+            </div>
+    <?php
+}
+
+/** Closes the member area layout. */
+function member_end(): void
+{
+    ?>
+        </main>
+    </div>
+    <?php
+    page_end();
+}
+
 /** Loads the logged-in user's row, or null for visitors. */
 function current_user_row(mysqli $connection): ?array
 {

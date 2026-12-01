@@ -1,104 +1,74 @@
-<?php 
+<?php
     include ("../../php/connection.php");
     session_start();
     require_once __DIR__ . '/../../php/lib/auth.php';
-    require_login();
+    require_once __DIR__ . '/../../php/lib/view.php';
+    $user_id = require_login();
+    $user = current_user_row($connection);
 
-    $user_id = $_SESSION['user_id'];
+    $filter = $listing_filter ?? ($_GET['type'] ?? 'all');
+    $where = 'user_id = ?';
+    $params = [$user_id];
+    if ($filter === 'sale' || $filter === 'rent') {
+        $where .= ' AND buy_or_sale = ?';
+        $params[] = $filter === 'sale' ? 1 : 0;
+    }
+    $houses = mysqli_fetch_all(mysqli_execute_query(
+        $connection,
+        "SELECT * FROM house_table WHERE $where ORDER BY house_id DESC",
+        $params
+    ), MYSQLI_ASSOC);
 
-    if(isset($_SESSION['user_id'])){
+    member_start($connection, $user, 'listings', 'My listings', 'Edit, review or remove the homes you have listed.',
+        '<a class="btn" href="upload_page.php">List a home <span class="btn__icon"><i class="fa-solid fa-plus" aria-hidden="true"></i></span></a>');
 ?>
+            <?php alerts_from_query(['house_deleted' => ['success', 'Listing deleted.']]); ?>
 
-
-
-
-
-<!DOCTYPE html>
-<html>
-<head>
-    <link rel="stylesheet" href="../../css/user_page.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <title>EthioHomes</title>
-</head>
-<body>
-    <a href="../home_page.php"><i class="fa-solid fa-arrow-left" style="color: white; position: absolute; top: 10px; left: 10px; z-index: 1;"></i></a>
-    
-    
-    
-    
-    
-    <!--header-->
-    <header id="header">
-        <!--brand name-->
-        <div class="brand_name">
-            <label id="label">Ethio<span>Homes</span></label><img id="arrow" src="../../assets/white_arrow_left.png" width="30" height="30" onclick="collapse_sidebar()">
-        </div>
-
-        
-        <!--options-->
-        <div class="options">
-            <div><a href="dash_board_page.php"><i class="fa-solid fa-gauge"></i>                                                                     <span id="option_labels">Dashboard</span></a></div>
-            <div><a href="profile_page.php"><i class="fa-solid fa-user"></i>                                                                        <span id="option_labels">Profile</span></a></div>
-            <div><a href="update_page.php"><i class="fas fa-user-edit navigation-icon"></i>                                                         <span id="option_labels">Update</span></a></div>
-            <div><a href="upload_page.php"><i class="fa-solid fa-upload"></i>                                                                       <span id="option_labels">Upload</span></a></div>
-            <div><a href="houses_page.php"><i class="fa-solid fa-house"></i>                                                                        <span id="option_labels">Houses</span></a></div>
-            <div style="position: relative;"><a href="notification_page.php"><i class="fa-solid fa-bell"></i>                                       <?php if(isset($_SESSION['number_of_notifications']) && $_SESSION['number_of_notifications'] != 0){?><span style="position: absolute; top: 0; left: 10px; color: white; font-size: 14px; font-weight: 600; border-radius: 100%; padding: 4px; background: red;"><?php echo $_SESSION['number_of_notifications']; ?></span> <?php } ?> <span id="option_labels">Notifications</span></a></div>
-            <div><a href="post_page.php"><i class="fa-solid fa-cloud"></i>                                                                          <span id="option_labels">Post</span></a></div>
-            <div><a href="../../php/user_page/log_out.php"><i class="fa-solid fa-right-from-bracket" style="transform: rotate(-180deg);"></i>       <span id="option_labels">Logout</span></a></div>
-        </div>
-    </header>
-
-
-
-
-
-    <!--main-->
-    <main>
-        <!--houses_container-->
-            <div class="display">
-                <h1>Houses</h1>
-
-                <?php
-                    $sql1 = "SELECT * FROM user_table WHERE user_id = ?";
-                    $user_table = mysqli_execute_query($connection, $sql1, [$user_id]);
-                    $row = mysqli_fetch_assoc($user_table);
-                ?>
-
-
-                <div class="info">
-                    <img src="../../assets/architecture_design_of_house.png" width="160" height="100">
-                    <p>Hello, <span><?php if(empty($row['first_name']) && empty($row['last_name'])){ echo "N/A"; }else{ echo $row['first_name']." ".$row['last_name']; } ?></span></p>
-                    <p>Look at all the house you uploaded for sale and/or rent</p>
-
-                    <div class="socials">
-                        <a href="https://www.facebook.com/ethiohomes5" target="_blank"><i class="fa-brands fa-facebook"></i></a>
-                        <a href="https://www.twitter.com/ethiohomes5" target="_blank"><i class="fa-brands fa-square-x-twitter"></i></a>
-                        <a href="https://www.tiktok.com/@ethiohomes6" target="_blank"><i class="fa-brands fa-tiktok"></i></a><br>
-                    </div>
-
-
-                    <div class="down houses_down">
-                        <label><i class="fa-solid fa-arrow-up"></i></label>
-                        <div class="buttons">
-                            <a href="houses_for_sale.php">For Sale</a>
-                            <a href="houses_for_rent.php">For Rent</a>
-                        </div>
-                    </div>
-                </div>
+            <div class="toolbar" style="margin-top: 16px;">
+                <nav class="tabs" aria-label="Filter listings">
+                    <a href="houses_page.php"<?= $filter === 'all' ? ' aria-current="page"' : '' ?>>All</a>
+                    <a href="houses_for_sale.php"<?= $filter === 'sale' ? ' aria-current="page"' : '' ?>>For sale</a>
+                    <a href="houses_for_rent.php"<?= $filter === 'rent' ? ' aria-current="page"' : '' ?>>For rent</a>
+                </nav>
+                <span class="muted"><?= count($houses) ?> listing<?= count($houses) === 1 ? '' : 's' ?></span>
             </div>
-    </main>
 
-
-
-
-
-    <script src="../../js/user_page.js"></script>
-</body>
-</html>
-
-<?php
-}
-else{
-    header("Location: ../log_in_page.php?user_page=2");
-}
-?>
+            <?php if ($houses): ?>
+                <div class="panel table-wrap" data-reveal>
+                    <table class="table">
+                        <thead>
+                            <tr><th scope="col">Home</th><th scope="col">Type</th><th scope="col">Price (ETB)</th><th scope="col">Rating</th><th scope="col">Listed</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($houses as $house):
+                                $kind = (int) $house['buy_or_sale'] === 1 ? 'buy' : 'rent'; ?>
+                                <tr>
+                                    <td>
+                                        <a class="row" href="<?= e(app_url('html/view_page/view_page.php?house_id=' . (int) $house['house_id'])) ?>" style="flex-wrap: nowrap;">
+                                            <img class="thumb" src="<?= e(upload_url($house['house_image'])) ?>" alt="" loading="lazy" width="64" height="48">
+                                            <span><strong><?= e($house['house_name']) ?></strong><br><span class="muted" style="font-size: .82rem;"><?= e($house['house_location']) ?></span></span>
+                                        </a>
+                                    </td>
+                                    <td><span class="chip<?= $kind === 'buy' ? ' chip--accent' : '' ?>"><?= $kind === 'buy' ? 'Sale' : 'Rent' ?></span></td>
+                                    <td><?= e(format_price($house['house_price'])) ?></td>
+                                    <td><i class="fa-solid fa-star" style="color: #f5c451;" aria-hidden="true"></i> <?= e(number_format((float) $house['house_rating'], 1)) ?></td>
+                                    <td class="muted"><?= e($house['date']) ?></td>
+                                    <td>
+                                        <div class="row" style="justify-content: flex-end; flex-wrap: nowrap;">
+                                            <a class="icon-btn" href="<?= e(app_url('php/user_page/update_' . $kind . '_house.php?house_id=' . (int) $house['house_id'])) ?>" aria-label="Edit <?= e($house['house_name']) ?>"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
+                                            <a class="icon-btn" href="<?= e(app_url('php/user_page/delete_' . $kind . '_house.php?house_id=' . (int) $house['house_id'])) ?>" aria-label="Delete <?= e($house['house_name']) ?>" onclick="return confirm('Delete this listing? This cannot be undone.');"><i class="fa-solid fa-trash" aria-hidden="true"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php else: ?>
+                <div class="empty-state" data-reveal>
+                    <i class="fa-solid fa-house-circle-exclamation" aria-hidden="true"></i>
+                    <p>You have no listings here yet.</p>
+                    <p style="margin-top: 16px;"><a class="btn" href="upload_page.php">List your first home <span class="btn__icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a></p>
+                </div>
+            <?php endif; ?>
+<?php member_end(); ?>
