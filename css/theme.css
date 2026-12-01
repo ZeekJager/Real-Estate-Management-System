@@ -1900,6 +1900,12 @@ body.nav-open .menu-toggle i::before {
     font-size: 0.8rem;
 }
 
+.reel__actions .icon-btn {
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
 .reel__nav {
     display: grid;
     gap: 10px;

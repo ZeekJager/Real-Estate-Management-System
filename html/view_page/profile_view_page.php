@@ -2,302 +2,88 @@
     include ("../../php/connection.php");
     session_start();
     require_once __DIR__ . '/../../php/lib/auth.php';
-    require_login();
+    require_once __DIR__ . '/../../php/lib/view.php';
+    $from_user_id = require_login();
+    $user = current_user_row($connection);
 
-    if(isset($_GET['user_id'])){
-        $user_id = $_GET['user_id'];
-        $from_user_id = $_SESSION['user_id'];
-    }
+    $profile_id = (int) ($_GET['user_id'] ?? 0);
+    // Only public fields: no email, phone, national id or payment keys.
+    $profile = mysqli_fetch_assoc(mysqli_execute_query(
+        $connection,
+        'SELECT user_id, user_name, user_image, first_name, last_name, user_online, house_sold, house_rented, date FROM user_table WHERE user_id = ?',
+        [$profile_id]
+    ));
+    $houses = $profile ? mysqli_fetch_all(mysqli_execute_query(
+        $connection,
+        'SELECT * FROM house_table WHERE user_id = ? ORDER BY buy_or_sale DESC, house_price ASC',
+        [$profile_id]
+    ), MYSQLI_ASSOC) : [];
+    $already_reported = $profile && mysqli_num_rows(mysqli_execute_query(
+        $connection,
+        'SELECT id FROM user_report_table WHERE from_user_id = ? AND to_user_id = ?',
+        [$from_user_id, $profile_id]
+    )) > 0;
+
+    page_head($profile ? $profile['user_name'] : 'Member not found');
+    site_header('', $user, true);
 ?>
-
-
-
-
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <link rel="stylesheet" href="../../css/view_page/profile_view_page.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <title>EthioHomes</title>
-</head>
-<body>
-    <?php
-        $sql_user = "SELECT * FROM user_table WHERE user_id=?";
-        $user_table = mysqli_execute_query($connection, $sql_user, [$user_id]);
-        
-        $row_user = mysqli_fetch_assoc($user_table);
-    ?>
-
-
-    <i class="fa-solid fa-triangle-exclamation" id="image" onclick="show_profile_card()" style="cursor: pointer; position: absolute; top: 20px; right: 20px; color: red; font-size: 30px; z-index: 1;"></i>
-
-
-
-
-
-    <!--main-->
-    <main id="main">
-        <!--profile container-->
-        <div class="profile_container" id="profile_container">
-            <div class="display">
-                <?php
-                    $sql_0 = "SELECT * FROM user_table WHERE user_id = ?";
-                    $user_table = mysqli_execute_query($connection, $sql_0, [$user_id]);
-                    $row = mysqli_fetch_assoc($user_table);
-                ?>
-
-
-                <div class="info">
-                    <img src="../../z_databse_assets/<?php if($row['user_image']){ echo $row['user_image']; }else{ echo "user_profile_icon.png"; }?>" width="100" height="100">
-                    <p>Saler, <span><?php if(empty($row['first_name']) && empty($row['last_name'])){ echo "N/A"; }else{ echo $row['first_name']." ".$row['last_name']; } ?></span></p>
-
-                    <p>Report Number: <?php if($row['user_report'] == 0){ ?><span style="color: lightgreen;"><?php echo $row['user_report']; ?></span> <?php } else{?> <span style="color: red;"><?php echo $row['user_report']; ?></span> <?php } ?> </p>
-                    <p>Check out salers profile, Just hover on the icon below</p>
-
-                    <div class="socials">
-                        <a href="https://www.facebook.com/ethiohomes5" target="_blank"><i class="fa-brands fa-facebook"></i></a>
-                        <a href="https://www.twitter.com/ethiohomes5" target="_blank"><i class="fa-brands fa-square-x-twitter"></i></a>
-                        <a href="https://www.tiktok.com/@ethiohomes6" target="_blank"><i class="fa-brands fa-tiktok"></i></a><br>
-                    </div>
-
-                    <div class="toogle_button">
-                        <button onclick="for_sale()">Properties</button>
-                    </div>
-
-
-                    <div class="down profile_down">
-                        <label><i class="fa-solid fa-arrow-up"></i></label>
-                        <p><i class="fa-solid fa-envelope"></i><?php if(empty($row['user_email']) || $row['user_email'] == ""){ ?> N/A <?php }else{ echo $row['user_email']; } ?></p><br>
-                        <p><i class="fa-solid fa-phone"></i><?php if(empty($row['user_phone']) || $row['user_phone'] == 0){ ?> N/A <?php }else{ echo $row['user_phone']; } ?></p><br>
-                        <p><i class="fa-solid fa-location-dot"></i><?php if(empty($row['user_address']) || $row['user_address'] == ""){ ?> N/A <?php }else{ echo $row['user_address']; } ?></p><br>
-                        <p><i class="fa-solid fa-user-doctor"></i><?php if(empty($row['user_chapa_api_key']) || $row['user_chapa_api_key'] == ""){ ?> N/A <?php }else{ echo $row['user_chapa_api_key']; } ?></p><br>
+<main id="main">
+    <?php if (!$profile): ?>
+        <div class="container empty-state" style="margin-top: calc(var(--header-h) + 64px);"><i class="fa-solid fa-user-slash" aria-hidden="true"></i><p>That member doesn't exist.</p></div>
+    <?php else: ?>
+        <section class="page-hero">
+            <div class="container row row--between">
+                <div class="person" data-reveal>
+                    <img src="<?= e(upload_url($profile['user_image'], 'user_profile_icon.png')) ?>" alt="" width="56" height="56" style="width: 96px; height: 96px;">
+                    <div>
+                        <span class="eyebrow">Property owner</span>
+                        <h1 class="title" style="font-size: 2.2rem;"><?= e(trim($profile['first_name'] . ' ' . $profile['last_name']) ?: $profile['user_name']) ?></h1>
+                        <span class="muted">@<?= e($profile['user_name']) ?> · member since <?= e(substr((string) $profile['date'], 0, 4)) ?><?= $profile['user_online'] ? ' · <span class="accent">online</span>' : '' ?></span>
                     </div>
                 </div>
-            </div>
-        </div>
-
-
-
-
-
-        <!--for sale houses display-->
-        <div class="for_sale_houses_display" id="for_sale">
-            <h1><span><?php echo $row_user['user_name']; ?></span>'s houses for <span>sale</span></h1>
-
-
-            <div class="search">
-                <input type="search" id="search_bar">
-                <button onclick="search_bar()">Search</button>
-            </div>
-
-                    
-            <div class="toogle_button">
-                <button onclick="profile1()">Profile</button>
-                <button onclick="for_rent()">Go to rent</button>
-            </div>
-
-
-            <div class="houses_container1" id="houses_container1">
-
-
-                <?php
-                    $sql_1 = "SELECT * FROM house_table WHERE buy_or_sale='1' AND user_id = ? ORDER BY house_price";
-                    $buy_table = mysqli_execute_query($connection, $sql_1, [$user_id]);
-                                
-                    if($buy_table -> num_rows > 0){
-                        while($row = mysqli_fetch_assoc($buy_table)){
-                ?>
-
-
-                <div class="houses" id="houses">
-                    <div class="image">
-                        <img src="../../z_databse_assets/<?php if($row['house_image']){ echo $row['house_image']; }else{ echo "no_image.jpg"; }?>" width="100%" height="250px">
+                <?php if ((int) $profile['user_id'] !== $from_user_id): ?>
+                    <div class="row" data-reveal>
+                        <a class="btn" href="chat_page.php?to_user_id=<?= (int) $profile['user_id'] ?>">Message <span class="btn__icon"><i class="fa-solid fa-comment" aria-hidden="true"></i></span></a>
+                        <a class="btn btn--ghost btn--plain" href="<?= e(app_url('php/post_page/post_profile_page.php?user_id=' . (int) $profile['user_id'])) ?>">Video tours</a>
                     </div>
+                <?php endif; ?>
+            </div>
+            <div class="container" style="margin-top: 32px;">
+                <div class="stats" data-reveal>
+                    <div class="stat"><strong><?= count($houses) ?></strong><span>Listings</span></div>
+                    <div class="stat"><strong><?= count(array_filter($houses, fn ($h) => (int) $h['buy_or_sale'] === 1)) ?></strong><span>For sale</span></div>
+                    <div class="stat"><strong><?= (int) $profile['house_sold'] ?></strong><span>Sold</span></div>
+                    <div class="stat"><strong><?= (int) $profile['house_rented'] ?></strong><span>Rented out</span></div>
+                </div>
+            </div>
+        </section>
 
-
-                    <div class="details">
-                        <h4><?php if(empty($row['house_name']) || $row['house_name'] == ""){ ?> N/A <?php }else{ echo $row['house_name']; } ?></h4>
-                        <i class="fa-solid fa-location-dot"></i><p><?php if(empty($row['house_location']) || $row['house_location'] == ""){ ?> N/A <?php }else{ echo $row['house_location']; } ?></p><br>
-                        <p>ETB <?php if(empty($row['house_price']) || $row['house_price'] == 0){ ?> N/A <?php }else{ echo number_format((float) $row['house_price']); } ?></p><br>
-                        <i class="fa-solid fa-calendar-days"></i><p><?php if(empty($row['house_date']) || $row['house_date'] == "0000-00-00"){ ?> N/A <?php }else{ echo $row['house_date']; } ?></p><br><br>
-                        <p><?php if(empty($row['house_bedroom']) || $row['house_bedroom'] == 0){ ?> N/A <?php }else{ echo $row['house_bedroom']; } ?> Bedroom | </p>
-                        <p><?php if(empty($row['house_bathroom']) || $row['house_bathroom'] == 0){ ?> N/A <?php }else{ echo $row['house_bathroom']; } ?> Bathroom | </p>
-                        <p><?php if(empty($row['house_area']) || $row['house_area'] == 0){ ?> N/A <?php }else{ echo $row['house_area']; } ?> m<sup>2</sup></p>
-                    </div>
-
-
-                    <div class="slide">
-                        <p><i class="fa-solid fa-star"></i><?php echo $row['house_rating'] ?></p>
-                        <p><i class="fa-solid fa-comments"></i><?php echo $row['house_review_number'] ?></p>
-                    </div>
+        <section class="section section--tight">
+            <div class="container">
+                <h2 class="title" style="margin-bottom: 24px;">Listings</h2>
+                <div class="listing-grid" data-stagger>
+                    <?php if ($houses): foreach ($houses as $house) { listing_card($house); } else: ?>
+                        <div class="empty-state"><i class="fa-solid fa-house" aria-hidden="true"></i><p>No listings right now.</p></div>
+                    <?php endif; ?>
                 </div>
 
-
-                <?php
-                        }
-                    }
-                    else{ ?>
-                        <style>
-                            .houses_container1{
-                                display: block;
-                            }
-                        </style>
-
-                        <div style="color: blue; font-weight: 600; text-align: center;">No house for sale here yet</div><?php
-                    }
-                ?>
+                <?php if ((int) $profile['user_id'] !== $from_user_id): ?>
+                    <details class="panel" style="margin-top: 48px; max-width: 560px;">
+                        <summary class="muted" style="cursor: pointer;"><i class="fa-solid fa-flag" aria-hidden="true"></i> Report this member</summary>
+                        <?php if ($already_reported): ?>
+                            <p class="muted" style="margin-top: 14px;">You have already reported this member. Thanks for keeping EthioHomes safe.</p>
+                        <?php else: ?>
+                            <form class="form-grid" style="margin-top: 14px;" action="<?= e(app_url('php/view_page/report_recording.php?to_user_id=' . (int) $profile['user_id'])) ?>" method="post">
+                                <div class="field"><label for="report_reason">Reason</label><textarea id="report_reason" name="report_reason" maxlength="1000" required></textarea></div>
+                                <button class="btn btn--danger btn--plain" type="submit" name="report" style="justify-self: start;">Send report</button>
+                            </form>
+                        <?php endif; ?>
+                    </details>
+                <?php endif; ?>
             </div>
-        </div>
-
-
-
-
-
-        <!--for rent houses display-->
-        <div class="for_rent_houses_display" id="for_rent">
-            <h1><span><?php echo $row_user['user_name']; ?></span>'s houses for <span>rent</span></h1>
-
-
-            <div class="search">
-                <input type="search" id="search_bar">
-                <button onclick="search_bar()">Search</button>
-            </div>
-
-                    
-            <div class="toogle_button">
-            <button onclick="profile1()">Profile</button>
-                <button onclick="for_sale()">Go to sale</button>
-            </div>
-
-                    
-            <div class="houses_container2" id="houses_container2">
-
-
-                <?php
-                    $sql_2 = "SELECT * FROM house_table WHERE buy_or_sale='0' AND user_id = ? ORDER BY house_price";
-                    $rent_table = mysqli_execute_query($connection, $sql_2, [$user_id]);
-                                
-                    if($rent_table -> num_rows > 0){
-                        while($row = mysqli_fetch_assoc($rent_table)){
-                ?>
-
-
-                <div class="houses" id="houses">
-                    <div class="image">
-                        <img src="../../z_databse_assets/<?php if($row['house_image']){ echo $row['house_image']; }else{ echo "no_image.jpg"; }?>" width="100%" height="250px" alt="Image unavalible">
-                    </div>
-
-
-                    <div class="details">
-                        <h4><?php if(empty($row['house_name']) || $row['house_name'] == ""){ ?> N/A <?php }else{ echo $row['house_name']; } ?></h4>
-                        <i class="fa-solid fa-location-dot"></i><p><?php if(empty($row['house_location']) || $row['house_location'] == ""){ ?> N/A <?php }else{ echo $row['house_location']; } ?></p><br>
-                        <p>ETB <?php if(empty($row['house_price']) || $row['house_price'] == 0){ ?> N/A <?php }else{ echo number_format((float) $row['house_price']); } ?></p><br>
-                        <i class="fa-solid fa-calendar-days"></i><p><?php if(empty($row['house_date']) || $row['house_date'] == "0000-00-00"){ ?> N/A <?php }else{ echo $row['house_date']; } ?></p><br><br>
-                        <p><?php if(empty($row['house_bedroom']) || $row['house_bedroom'] == 0){ ?> N/A <?php }else{ echo $row['house_bedroom']; } ?> Bedroom | </p>
-                        <p><?php if(empty($row['house_bathroom']) || $row['house_bathroom'] == 0){ ?> N/A <?php }else{ echo $row['house_bathroom']; } ?> Bathroom | </p>
-                        <p><?php if(empty($row['house_area']) || $row['house_area'] == 0){ ?> N/A <?php }else{ echo $row['house_area']; } ?> m<sup>2</sup></p>
-                    </div>
-
-
-                    <div class="slide">
-                        <p><i class="fa-solid fa-star"></i><?php echo $row['house_rating'] ?></p>
-                        <p><i class="fa-solid fa-comments"></i><?php echo $row['house_review_number'] ?></p>
-                    </div>
-                </div>
-
-
-                <?php
-                        }
-                    }
-                    else{ ?>
-                        <style>
-                            .houses_container2{
-                                display: block;
-                            }
-                        </style>
-
-                        <div style="color: blue; font-weight: 600; text-align: center;">No house for rent here yet</div><?php
-                    }
-                ?>
-            </div>
-        </div>
-    </main>
-    
-
-
-
-    
-    <?php
-        $sql_report = "SELECT * FROM user_report_table WHERE from_user_id=? AND to_user_id=?";
-        $user_report = mysqli_execute_query($connection, $sql_report, [$from_user_id, $user_id]);
-        $row_report = mysqli_fetch_assoc($user_report);
-        
-        $report = 1;
-        if(mysqli_num_rows($user_report) > 0){
-            $report = 0;
-        }
-
-        if($report == 1){
-    ?>
-
-
-    <!--footer-->
-    <footer>
-        <!--div-->
-        <div class="div" id="div" onclick="hide_profile_card()">
-            
-        </div>
-
-        <div class="profile" id="profile">
-            <img src="../../z_databse_assets/<?php if($row_user['user_image']){ echo $row_user['user_image']; }else{ echo "user_profile_icon.png"; }?>" width="40" height="40">
-            
-            <form action="../../php/view_page/report_recording.php?to_user_id=<?php echo $user_id ?>" method="post">
-                <input type="text" placeholder="Reason For Report" name="report_reason" required>
-
-                <div class="buttons">
-                    <button type="submit" name="report">Report</button>
-                    <button type="reset" onclick="hide_profile_card()">Cancel</button>
-                <div>
-            </form>
-        </div>
-    </footer>
-
-
-    <?php
-        }
-    ?>
-
-
-
-
-
-    <script src="../../js/view_page/profile_view_page.js"></script>
-<script>
-*-------------***option click functionality for house sale and rent***-------------*/
-let profile_container = document.getElementById("profile_container");
-let for_sale_container = document.getElementById("for_sale");
-let for_rent_container = document.getElementById("for_rent");
-
-
-function profile1(){
-    profile_container.style.display = "block";
-    for_sale_container.style.display = "none";
-    for_rent_container.style.display = "none";
-}
-
-function for_sale(){
-    profile_container.style.display = "none";
-    for_sale_container.style.display = "grid";
-    for_rent_container.style.display = "none";
-}
-
-function for_rent(){
-    profile_container.style.display = "none";
-    for_sale_container.style.display = "none";
-    for_rent_container.style.display = "grid";
-}
-</script>
-</style>
-</body>
-</html>
+        </section>
+    <?php endif; ?>
+</main>
+<?php
+site_footer();
+page_end();

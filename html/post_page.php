@@ -1,252 +1,129 @@
 <?php
     include ("../php/connection.php");
     session_start();
+    require_once __DIR__ . '/../php/lib/view.php';
 
-    if(isset($_SESSION['user_id'])){
-        $from_user_id = $_SESSION['user_id'];
+    $user = current_user_row($connection);
+    $viewer_id = $user['user_id'] ?? 0;
 
+    // Show the requested post, or the newest one.
+    $requested = (int) ($_GET['post_id'] ?? 0);
+    $post = mysqli_fetch_assoc(mysqli_execute_query(
+        $connection,
+        'SELECT p.*, u.user_name, u.user_image
+           FROM post_table p
+           LEFT JOIN user_table u ON u.user_id = p.user_id
+          WHERE (? = 0 OR p.post_id = ?)
+          ORDER BY p.post_id DESC
+          LIMIT 1',
+        [$requested, $requested]
+    ));
 
-        $sql_count = "SELECT * FROM post_table";
-        $post_table_count = mysqli_query($connection, $sql_count);
+    if ($post) {
+        // The like and comment handlers read the current post from the session.
+        $_SESSION['post_id'] = $post['post_id'];
+        $post_id = (int) $post['post_id'];
 
-        $id = [];
-        $count = 0;
-        if(mysqli_num_rows($post_table_count) > 0){
-            while($row_count = mysqli_fetch_assoc($post_table_count)){
-                $id[$count] = $row_count['post_id'];
-                $count++;
-            }
+        // Neighbours for the up/down buttons (wrapping around).
+        $older = mysqli_fetch_row(mysqli_execute_query($connection,
+            'SELECT COALESCE((SELECT MAX(post_id) FROM post_table WHERE post_id < ?), (SELECT MAX(post_id) FROM post_table))', [$post_id]))[0];
+        $newer = mysqli_fetch_row(mysqli_execute_query($connection,
+            'SELECT COALESCE((SELECT MIN(post_id) FROM post_table WHERE post_id > ?), (SELECT MIN(post_id) FROM post_table))', [$post_id]))[0];
 
+        $comments = mysqli_fetch_all(mysqli_execute_query(
+            $connection,
+            'SELECT c.comment, u.user_name, u.user_image
+               FROM post_comment_table c
+               LEFT JOIN user_table u ON u.user_id = c.from_user_id
+              WHERE c.post_id = ?
+              ORDER BY c.id DESC',
+            [$post_id]
+        ), MYSQLI_ASSOC);
 
-            if($_SESSION['id'] < 0){
-                $_SESSION['id'] = $count - 1;
-                $post_id = $id[$_SESSION['id']];
-            }
-            else if($_SESSION['id'] > ($count - 1)){
-                $_SESSION['id'] = 0;
-                $post_id = $id[$_SESSION['id']];
-            }
-            else{
-                $post_id = $id[$_SESSION['id']];
-            }
-        }
+        $liked = $viewer_id && mysqli_num_rows(mysqli_execute_query(
+            $connection,
+            'SELECT id FROM post_like_table WHERE from_user_id = ? AND post_id = ?',
+            [$viewer_id, $post_id]
+        )) > 0;
+    }
 
-        
-        if(isset($_GET['post_id'])){
-            $post_id = $_GET['post_id'];
-        }
+    page_head($post ? $post['video_title'] . ' · Video tour' : 'Video tours');
+    site_header('posts', $user, true);
 ?>
-
-
-
-
-
-<!DOCTYPE html>
-<html>
-<head>
-    <link rel="stylesheet" href="../css/post_page.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <title>EthioHomes</title>
-</head>
-<body>
-    <!--section 1-->
-    <div class="section_1">
-        <!--nav-->
-        <nav>
-            <p><a href="home_page.php"><i class="fa-solid fa-house"></i> <span>Home</span></a></p>
-            <p><a href="all_page.php"><i class="fa-solid fa-house"></i> <span>All</span></a></p>
-            <p><a href="buy_page.php"><i class="fa-solid fa-house"></i> <span>Buy</span></a></p>
-            <p><a href="rent_page.php"><i class="fa-solid fa-house"></i> <span>Rent</span></a></p>
-        </nav>
-    </div>
-
-
-
-
-    
-    <!--section 2-->
-    <div class="section_2">
-        <!--header-->
-        <header>
-            <div style="visibility: hidden;">
-                <p>visibility hidden</p>
+<main id="main" class="container">
+    <?php if ($post): ?>
+        <div class="feed">
+            <div class="reel" data-reveal="zoom">
+                <video autoplay muted loop playsinline controls preload="metadata" aria-label="<?= e($post['video_title']) ?>">
+                    <source src="<?= e(upload_url($post['video'])) ?>">
+                </video>
+                <div class="reel__info">
+                    <a class="person" href="<?= e(app_url('php/post_page/post_profile_page.php?user_id=' . (int) $post['user_id'])) ?>">
+                        <img src="<?= e(upload_url($post['user_image'] ?? '', 'user_profile_icon.png')) ?>" alt="" width="56" height="56" style="width: 40px; height: 40px;">
+                        <strong>@<?= e($post['user_name'] ?? 'member') ?></strong>
+                    </a>
+                    <p style="margin-top: 10px;"><?= e($post['video_title']) ?></p>
+                </div>
+                <div class="reel__actions">
+                    <?php if ($user): ?>
+                        <a class="icon-btn" href="<?= e(app_url('php/post_page/' . ($liked ? 'remove_like_recording.php' : 'like_recording.php') . '?to_user_id=' . (int) $post['user_id'])) ?>" aria-label="<?= $liked ? 'Unlike' : 'Like' ?>" aria-pressed="<?= $liked ? 'true' : 'false' ?>" style="<?= $liked ? 'background: var(--accent); color: var(--accent-ink); border-color: var(--accent);' : '' ?>">
+                            <i class="fa-<?= $liked ? 'solid' : 'regular' ?> fa-heart" aria-hidden="true"></i>
+                        </a>
+                    <?php else: ?>
+                        <a class="icon-btn" href="<?= e(app_url('html/log_in_page.php')) ?>" aria-label="Log in to like"><i class="fa-regular fa-heart" aria-hidden="true"></i></a>
+                    <?php endif; ?>
+                    <span><?= (int) $post['number_of_likes'] ?></span>
+                    <a class="icon-btn" href="#comments" aria-label="Comments"><i class="fa-regular fa-comment" aria-hidden="true"></i></a>
+                    <span><?= count($comments) ?></span>
+                </div>
             </div>
 
-            <div class="search_bar">
-                <form action="../php/post_page/search.php" method="post">
-                    <input type="search" placeholder="Search..." name="search_input">
-                    <button type="submit" name="search_button"><i class="fa-solid fa-search"></i></button>
+            <aside class="stack" style="align-content: start;">
+                <form class="row" action="<?= e(app_url('php/post_page/search.php')) ?>" method="post" role="search" style="flex-wrap: nowrap;">
+                    <label class="sr-only" for="video_search">Search video tours</label>
+                    <input class="input" id="video_search" type="search" name="search_input" placeholder="Search video tours">
+                    <button class="icon-btn" type="submit" name="search_button" aria-label="Search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
                 </form>
-            </div>
 
+                <div class="row">
+                    <a class="btn btn--ghost btn--sm btn--plain" href="?post_id=<?= (int) $newer ?>"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> Newer</a>
+                    <a class="btn btn--ghost btn--sm btn--plain" href="?post_id=<?= (int) $older ?>"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i> Older</a>
+                    <?php if ($user): ?><a class="btn btn--sm" href="<?= e(app_url('html/user_page/post_page.php')) ?>">Upload <span class="btn__icon"><i class="fa-solid fa-plus" aria-hidden="true"></i></span></a><?php endif; ?>
+                </div>
 
-            <?php
-                $sql_user = "SELECT * FROM user_table WHERE user_id=?";
-                $users_table = mysqli_execute_query($connection, $sql_user, [$from_user_id]);
-                $row_user = mysqli_fetch_assoc($users_table);
-            ?>
-
-
-            <div class="user_image">
-                <a href="../php/post_page/post_profile_page.php?user_id=<?php echo $from_user_id; ?>"><img src="../z_databse_assets/<?php if($row_user['user_image']){ echo $row_user['user_image']; }else{ echo "user_profile_icon.png"; }?>" width="30" height="30"></a>
-            </div>
-        </header>
-
-        
-        <!--main-->
-        <main>
-            <div class="arrows">
-                <p class="arrow_up" onclick="arrow_up()"><i class="fa-solid fa-arrow-up"></i></p>
-                <p class="arrow_down" onclick="arrow_down()"><i class="fa-solid fa-arrow-down"></i></p>
-            </div>
-
-
-            <script>
-                function arrow_up(){
-                    window.open("../php/post_page/arrow_up.php", "_self");
-                }
-
-                function arrow_down(){
-                    window.open("../php/post_page/arrow_down.php", "_self");
-                }
-            </script>
-
-
-            <?php
-                if(!isset($post_id)){
-                    $post_id = 0;
-                }
-
-
-                $sql = "SELECT * FROM post_table WHERE post_id=?";
-                $post_table = mysqli_execute_query($connection, $sql, [$post_id]);
-                
-                if(mysqli_num_rows($post_table) != 0){
-                    $row = mysqli_fetch_assoc($post_table);
-                    $_SESSION['post_id'] = $row['post_id'];
-                    $post_id = $row['post_id'];
-                    $user_id = $row['user_id'];
-
-                    $sql_2 = "SELECT * FROM user_table WHERE user_id=?";
-                    $user_table = mysqli_execute_query($connection, $sql_2, [$user_id]);
-                    $row_2 = mysqli_fetch_assoc($user_table);
-            ?>
-
-
-            <!--video container-->
-            <div class="video_container">
-                <div class="comment_section" id="comment_section">
-                    <div class="top">
-                        <p>Comments</p>
-                        <p><i class="fa-solid fa-xmark" onclick="hide_comment_section()"></i></p>
+                <section class="panel" id="comments" data-reveal="right">
+                    <h2>Comments</h2>
+                    <div style="max-height: 360px; overflow-y: auto;">
+                        <?php if ($comments): ?>
+                            <?php foreach ($comments as $comment): ?>
+                                <div class="review">
+                                    <img src="<?= e(upload_url($comment['user_image'] ?? '', 'user_profile_icon.png')) ?>" alt="" width="40" height="40" loading="lazy">
+                                    <div><strong><?= e($comment['user_name'] ?? 'Former member') ?></strong><p><?= e($comment['comment']) ?></p></div>
+                                </div>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <p class="muted">No comments yet.</p>
+                        <?php endif; ?>
                     </div>
-
-                    <div class="comment_area">
-                        <?php
-                            $sql_comments = "SELECT * FROM post_comment_table WHERE post_id=?";
-                            $post_comments = mysqli_execute_query($connection, $sql_comments, [$post_id]);
-
-                            if(mysqli_num_rows($post_comments) > 0){
-                                while($row_comments = mysqli_fetch_assoc($post_comments)){
-                                    $from = $row_comments['from_user_id'];
-
-                                    $sql_commenter = "SELECT * FROM user_table WHERE user_id=?";
-                                    $commenter_table = mysqli_execute_query($connection, $sql_commenter, [$from]);
-                                    $row_commenter = mysqli_fetch_assoc($commenter_table);
-                        ?>
-
-
-                        <div class="comment">
-                            <img src="../z_databse_assets/<?php if($row_commenter['user_image']){ echo $row_commenter['user_image']; }else{ echo "user_profile_icon.png"; }?>" width="30" height="30">
-
-                            <div>
-                                <p><?php echo $row_commenter['user_name'] ?></p>
-                                <p><?php echo $row_comments['comment'] ?></p>
-                            </div>
-                        </div>
-
-
-                        <?php
-                                }
-                            }
-                            else{ ?>
-                                <style>
-                                    .comment_area{
-                                        display: flex;
-                                        justify-content: center;
-                                        align-items: center;
-                                        overflow: hidden;
-                                    }
-                                </style>
-            
-                                <div style="color: white; font-weight: 600;">No comments yet</div> <?php
-                            }
-                        ?>
-                    </div>
-
-                    <div class="typing_area">
-                        <form action="../php/post_page/comment_recording.php?to_user_id=<?php echo $user_id; ?>" method="post">
-                            <input type="text" placeholder="comment..." name="comment">
-                            <button type="submit" name="send">Send</button>
+                    <?php if ($user): ?>
+                        <form class="row" style="margin-top: 14px; flex-wrap: nowrap;" action="<?= e(app_url('php/post_page/comment_recording.php?to_user_id=' . (int) $post['user_id'])) ?>" method="post">
+                            <label class="sr-only" for="comment">Add a comment</label>
+                            <input class="input" id="comment" type="text" name="comment" maxlength="1000" placeholder="Add a comment…" required>
+                            <button class="btn btn--sm btn--plain" type="submit" name="send">Send</button>
                         </form>
-                    </div>
-                </div>
-
-
-                <div class="video" id="video">
-                    <video autoplay loop controls width="100" height="100">
-                        <source src="../z_databse_assets/<?php echo $row['video']; ?>">
-                    </video>
-
-                    <div class="video_details">
-                        <a href="../php/post_page/post_profile_page.php?user_id=<?php echo $user_id; ?>"><img src="../z_databse_assets/<?php if($row_2['user_image']){ echo $row_2['user_image']; }else{ echo "user_profile_icon.png"; }?>" width="30" height="30"></a>
-                        <p><?php echo $row['video_title']; ?></p>
-                    </div>
-                </div>
-
-
-                <div class="stat">
-                    <?php
-                        $sql_like_checker = "SELECT * FROM post_like_table WHERE from_user_id=? AND post_id=?";
-                        $post_like_table = mysqli_execute_query($connection, $sql_like_checker, [$from_user_id, $post_id]);
-                    ?>
-
-
-                    <p><?php if(mysqli_num_rows($post_like_table) > 0){ ?> <a href="../php/post_page/remove_like_recording.php?to_user_id=<?php echo $user_id; ?>"><i class="fa-solid fa-heart" style="color: red;"></i></a> <?php }else{ ?> <a href="../php/post_page/like_recording.php?to_user_id=<?php echo $user_id; ?>"><i class="fa-solid fa-heart"></i></a> <?php } ?><span><?php echo $row['number_of_likes']; ?></span></p>
-                    <p><i class="fa-solid fa-comments" onclick="show_comment_section()"></i><span><?php echo $row['number_of_comments']; ?></span></p>
-                    <p><i class="fa-solid fa-ellipsis-vertical"></i></p>
-                </div>
-            </div>
-
-
-            <?php
-                }
-                else{ ?>
-                    <style>
-                        .section_2 main{
-                            display: flex;
-                            justify-content: center;
-                            align-items: center;
-                        }
-                    </style>
-
-                    <div style="color: #00082c; font-weight: 600;">No videos yet</div> <?php
-                }
-            ?>
-        </main>
-    </div>
-    
-
-
-
-
-    <script src="../js/post_page.js"></script>
-</body>
-</html>
-
+                    <?php else: ?>
+                        <p class="muted" style="margin-top: 12px;"><a class="accent" href="<?= e(app_url('html/log_in_page.php')) ?>">Log in</a> to comment.</p>
+                    <?php endif; ?>
+                </section>
+            </aside>
+        </div>
+    <?php else: ?>
+        <div class="empty-state" style="margin-top: calc(var(--header-h) + 64px);">
+            <i class="fa-solid fa-film" aria-hidden="true"></i>
+            <p>No video tours yet.</p>
+        </div>
+    <?php endif; ?>
+</main>
 <?php
-    }
-    else{
-        header("Location: log_in_page.php?post_page=2");
-    }
-?>
+site_footer();
+page_end();
