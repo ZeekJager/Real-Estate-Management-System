@@ -3,15 +3,17 @@
     session_start();
     require_once __DIR__ . '/../lib/auth.php';
     require_login();
+    require_once __DIR__ . '/../lib/uploads.php';
 
     $user_id = $_SESSION['user_id'];
 
 
     if(isset($_POST['upload'])){
-        $file_name = $_FILES['video']['name'];
-        $temp_name = $_FILES['video']['tmp_name'];
-        $destination = "../../z_databse_assets/". $file_name;
-        move_uploaded_file($temp_name, $destination);
+        $file_name = store_upload($_FILES['video'] ?? null, 'video');
+        if($file_name === null){
+            header("Location: ../../html/user_page/post_page.php?upload_failed");
+            exit;
+        }
 
         $video_title = $_POST['video_title'];
 

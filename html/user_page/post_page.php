@@ -68,6 +68,9 @@
 
                 <div class="info">
                     <?php
+                        if(isset($_GET['upload_failed'])){
+                            ?><div style="color: #ff8a8a; font-weight: 600; text-align: center;" role="alert">Upload failed: choose an MP4, WebM or MOV video up to 64 MB</div><?php
+                        }
                         if(isset($_GET['video_uploaded'])){
                             ?><div style="color: lightgreen; font-weight: 600; text-align: center;">Video uploaded successfully</div><?php
                         }
@@ -91,7 +94,7 @@
 
                         <form action="../../php/user_page/upload_video.php" method="post" enctype="multipart/form-data">
                             <div class="image">
-                                <input id="upload_video" type="file" accept="video/*" name="video" required>
+                                <input id="upload_video" type="file" accept="video/mp4,video/webm,video/quicktime" name="video" required>
                                 <label for="upload_video">Video</label>
                             </div>
   

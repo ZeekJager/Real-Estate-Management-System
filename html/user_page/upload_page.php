@@ -68,6 +68,9 @@
 
                 <div class="info">
                     <?php
+                        if(isset($_GET['upload_failed'])){
+                            ?><div style="color: #ff8a8a; font-weight: 600; text-align: center;" role="alert">Upload failed: choose a JPG, PNG, WebP or GIF image up to 5 MB</div><?php
+                        }
                         if(isset($_GET['house_uploaded'])){
                             ?><div style="color: lightgreen; font-weight: 600; text-align: center;">House uploaded successfully</div><?php
                         }
@@ -91,7 +94,7 @@
 
                         <form action="../../php/user_page/upload_house.php" method="post" enctype="multipart/form-data">
                             <div class="image">
-                                <input id="upload_image" type="file" accept="image/*" name="image" multiple required>
+                                <input id="upload_image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" name="image" required>
                                 <label for="upload_image">Images</label>
                             </div>
   

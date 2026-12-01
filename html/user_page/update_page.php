@@ -68,6 +68,9 @@
 
                 <div class="info">
                     <?php
+                        if(isset($_GET['upload_failed'])){
+                            ?><div style="color: #ff8a8a; font-weight: 600; text-align: center;" role="alert">Upload failed: choose a JPG, PNG, WebP or GIF image up to 5 MB</div><?php
+                        }
                         if(isset($_GET['account_updated'])){
                             ?><div style="color: lightgreen; font-weight: 600; text-align: center;">Account updated successfully</div><?php
                         }
@@ -89,7 +92,7 @@
                         <label><i class="fa-solid fa-arrow-up"></i></label>
                         <form action="../../php/user_page/update_account.php" method="post" enctype="multipart/form-data">
                             <div class="image">
-                                <input id="upload_image" type="file" accept="image/*" name="image">
+                                <input id="upload_image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" name="image">
                                 <label for="upload_image">Image</label>
                             </div>
                                     

@@ -1,0 +1,9 @@
+# Uploaded files are data, never code: block anything PHP could execute.
+<FilesMatch "\.(php\d?|phtml|phar|pht|phps|cgi|pl|py|sh|htaccess)$">
+    Require all denied
+</FilesMatch>
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+RemoveHandler .php .phtml .phar
+Options -Indexes -ExecCGI
