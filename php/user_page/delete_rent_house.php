@@ -1,13 +1,15 @@
 <?php
     include("../connection.php");
     session_start();
+    require_once __DIR__ . '/../lib/auth.php';
+    require_login();
 
     $user_id = $_SESSION['user_id'];
     $house_id = $_GET['house_id'];
 
     
-    $sql = "DELETE FROM house_table WHERE buy_or_sale='0' AND house_id=?";
-    $house_deleted = mysqli_execute_query($connection, $sql, [$house_id]);
+    $sql = "DELETE FROM house_table WHERE buy_or_sale='0' AND house_id=? AND user_id=?";
+    $house_deleted = mysqli_execute_query($connection, $sql, [$house_id, $user_id]);
 
 
     if($house_deleted == true){

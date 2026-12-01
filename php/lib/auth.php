@@ -1,5 +1,6 @@
 <?php
-/* Password hashing and login/logout helpers. */
+/* Password hashing, login/logout and access-control helpers. */
+require_once __DIR__ . '/../config.php';
 
 /**
  * Checks a password against the stored value. Accounts created before
@@ -59,4 +60,21 @@ function log_user_out(): void
         ]);
     }
     session_destroy();
+}
+
+/** Id of the logged-in user, or null for visitors. */
+function current_user_id(): ?int
+{
+    return isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : null;
+}
+
+/** Sends visitors to the login page and stops; returns the user id otherwise. */
+function require_login(): int
+{
+    $user_id = current_user_id();
+    if ($user_id === null) {
+        header('Location: ' . app_url('html/log_in_page.php'));
+        exit;
+    }
+    return $user_id;
 }

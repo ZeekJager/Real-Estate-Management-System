@@ -1,12 +1,14 @@
 <?php 
     include ("../../php/connection.php");
     session_start();
+    require_once __DIR__ . '/../../php/lib/auth.php';
+    require_login();
 
     $user_id = $_SESSION['user_id'];
     
     if(isset($_SESSION['user_id'])){
-        $sql_notifications = "UPDATE house_review SET viewed='1'";
-        $update_notifications_as_viewed = mysqli_query($connection, $sql_notifications);
+        $sql_notifications = "UPDATE house_review SET viewed='1' WHERE to_user_id=?";
+        $update_notifications_as_viewed = mysqli_execute_query($connection, $sql_notifications, [$user_id]);
         $_SESSION['number_of_notifications'] = 0;
 ?>
 

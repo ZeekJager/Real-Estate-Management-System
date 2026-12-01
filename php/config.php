@@ -34,3 +34,19 @@ if (!function_exists('env')) {
 
     load_env_file(dirname(__DIR__) . '/.env');
 }
+
+if (!function_exists('app_url')) {
+    /**
+     * Absolute URL path for a file inside the app, e.g. app_url('html/log_in_page.php').
+     * Works whether the app is served from the web root (Docker) or a sub-folder (XAMPP).
+     */
+    function app_url(string $path = ''): string
+    {
+        $app_root = str_replace(DIRECTORY_SEPARATOR, '/', (string) realpath(dirname(__DIR__)));
+        $doc_root = str_replace(DIRECTORY_SEPARATOR, '/', (string) realpath($_SERVER['DOCUMENT_ROOT'] ?? ''));
+        $base = ($doc_root !== '' && str_starts_with($app_root, $doc_root))
+            ? substr($app_root, strlen($doc_root))
+            : '';
+        return rtrim($base, '/') . '/' . ltrim($path, '/');
+    }
+}
