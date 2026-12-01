@@ -57,8 +57,8 @@
                 <h1>Houses</h1>
 
                 <?php
-                    $sql1 = "SELECT * FROM user_table WHERE user_id = '$user_id'";
-                    $user_table = mysqli_query($connection, $sql1);
+                    $sql1 = "SELECT * FROM user_table WHERE user_id = ?";
+                    $user_table = mysqli_execute_query($connection, $sql1, [$user_id]);
                     $row = mysqli_fetch_assoc($user_table);
                 ?>
 

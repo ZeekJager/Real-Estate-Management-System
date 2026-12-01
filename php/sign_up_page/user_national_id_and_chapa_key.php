@@ -8,8 +8,8 @@
             $user_national_id = $_POST['user_national_id'];
             $user_chapa_api_key = $_POST['user_chapa_api_key'];
 
-            $sql = "SELECT * FROM user_table WHERE user_national_id = '$user_national_id'";
-            $user_table = mysqli_query($connection, $sql);
+            $sql = "SELECT * FROM user_table WHERE user_national_id = ?";
+            $user_table = mysqli_execute_query($connection, $sql, [$user_national_id]);
 
             if(mysqli_num_rows($user_table) > 0){
                 header("Location: ../../html/sign_up_page/user_national_id_and_chapa_key.php?user_national_id_already_exists");
@@ -24,8 +24,8 @@
         else{
             $user_national_id = $_POST['user_national_id'];
 
-            $sql = "SELECT * FROM user_table WHERE user_national_id = '$user_national_id'";
-            $user_table = mysqli_query($connection, $sql);
+            $sql = "SELECT * FROM user_table WHERE user_national_id = ?";
+            $user_table = mysqli_execute_query($connection, $sql, [$user_national_id]);
 
             if(mysqli_num_rows($user_table) > 0){
                 header("Location: ../../html/sign_up_page/user_national_id_and_chapa_key.php?user_national_id_already_exists");

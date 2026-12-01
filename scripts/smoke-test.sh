@@ -30,6 +30,10 @@ check "html/user_page/dash_board_page.php" "200|302"
 check "database/ethiohomes_data_base.sql" "403|404"
 check ".env.example" "403|404"
 
+echo "== SQL injection in the login form is rejected"
+loc=$(curl -s -o /dev/null -w '%{redirect_url}'   --data-urlencode "user_name=' OR '1'='1' -- " --data-urlencode "user_password=x" --data-urlencode "log_in="   "$BASE/php/log_in_page/log_in_page.php")
+if [[ "$loc" == *invalid_inputs* ]]; then echo "ok   injection rejected"; else echo "FAIL injection login -> $loc"; fail=1; fi
+
 echo "== log in as seed user"
 curl -s -o /dev/null -b "$JAR" -c "$JAR" "$BASE/html/log_in_page.php"
 code=$(curl -s -o /dev/null -w '%{http_code}' -b "$JAR" -c "$JAR" \

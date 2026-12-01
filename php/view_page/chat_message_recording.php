@@ -14,8 +14,8 @@
     if(isset($_POST['send'])){
         $message = $_POST['message'];
 
-        $sql_1 = "INSERT INTO chat_table (from_user_id, message, to_user_id) VALUE ('$from_user_id', '$message', '$to_user_id')";
-        $insert_message = mysqli_query($connection, $sql_1);
+        $sql_1 = "INSERT INTO chat_table (from_user_id, message, to_user_id) VALUE (?, ?, ?)";
+        $insert_message = mysqli_execute_query($connection, $sql_1, [$from_user_id, $message, $to_user_id]);
 
         if($insert_message == true){
                 header("Location: ../../html/view_page/chat_page.php?to_user_id= $to_user_id");

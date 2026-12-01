@@ -21,8 +21,8 @@
 </head>
 <body>
     <?php
-        $sql_user = "SELECT * FROM user_table WHERE user_id='$user_id'";
-        $user_table = mysqli_query($connection, $sql_user);
+        $sql_user = "SELECT * FROM user_table WHERE user_id=?";
+        $user_table = mysqli_execute_query($connection, $sql_user, [$user_id]);
         
         $row_user = mysqli_fetch_assoc($user_table);
     ?>
@@ -40,8 +40,8 @@
         <div class="profile_container" id="profile_container">
             <div class="display">
                 <?php
-                    $sql_0 = "SELECT * FROM user_table WHERE user_id = '$user_id'";
-                    $user_table = mysqli_query($connection, $sql_0);
+                    $sql_0 = "SELECT * FROM user_table WHERE user_id = ?";
+                    $user_table = mysqli_execute_query($connection, $sql_0, [$user_id]);
                     $row = mysqli_fetch_assoc($user_table);
                 ?>
 
@@ -100,8 +100,8 @@
 
 
                 <?php
-                    $sql_1 = "SELECT * FROM house_table WHERE buy_or_sale='1' AND user_id = '$user_id' ORDER BY house_price";
-                    $buy_table = mysqli_query($connection, $sql_1);
+                    $sql_1 = "SELECT * FROM house_table WHERE buy_or_sale='1' AND user_id = ? ORDER BY house_price";
+                    $buy_table = mysqli_execute_query($connection, $sql_1, [$user_id]);
                                 
                     if($buy_table -> num_rows > 0){
                         while($row = mysqli_fetch_assoc($buy_table)){
@@ -173,8 +173,8 @@
 
 
                 <?php
-                    $sql_2 = "SELECT * FROM house_table WHERE buy_or_sale='0' AND user_id = '$user_id' ORDER BY house_price";
-                    $rent_table = mysqli_query($connection, $sql_2);
+                    $sql_2 = "SELECT * FROM house_table WHERE buy_or_sale='0' AND user_id = ? ORDER BY house_price";
+                    $rent_table = mysqli_execute_query($connection, $sql_2, [$user_id]);
                                 
                     if($rent_table -> num_rows > 0){
                         while($row = mysqli_fetch_assoc($rent_table)){
@@ -227,8 +227,8 @@
 
     
     <?php
-        $sql_report = "SELECT * FROM user_report_table WHERE from_user_id='$from_user_id' AND to_user_id='$user_id'";
-        $user_report = mysqli_query($connection, $sql_report);
+        $sql_report = "SELECT * FROM user_report_table WHERE from_user_id=? AND to_user_id=?";
+        $user_report = mysqli_execute_query($connection, $sql_report, [$from_user_id, $user_id]);
         $row_report = mysqli_fetch_assoc($user_report);
         
         $report = 1;

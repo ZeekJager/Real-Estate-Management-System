@@ -219,8 +219,8 @@
                 $house_bathroom = $_POST['house_bathroom'];
                 $house_area = $_POST['house_area'];
 
-                $sql_1 = "UPDATE house_table SET  house_name ='$house_name', house_price ='$house_price', house_location = '$house_location', house_bedroom ='$house_bedroom', house_bathroom ='$house_bathroom', house_area = '$house_area' WHERE buy_or_sale='1' AND house_id='$house_id'";
-                $updated_table = mysqli_query($connection, $sql_1);
+                $sql_1 = "UPDATE house_table SET  house_name =?, house_price =?, house_location = ?, house_bedroom =?, house_bathroom =?, house_area = ? WHERE buy_or_sale='1' AND house_id=?";
+                $updated_table = mysqli_execute_query($connection, $sql_1, [$house_name, $house_price, $house_location, $house_bedroom, $house_bathroom, $house_area, $house_id]);
 
                 if($updated_table == true){
                     ?><div class="failed">House details updated</div><?php
@@ -230,8 +230,8 @@
         ?>
 
         <?php
-            $sql = "SELECT * FROM house_table WHERE buy_or_sale='1' AND house_id='$house_id'";
-            $buy_table = mysqli_query($connection, $sql);
+            $sql = "SELECT * FROM house_table WHERE buy_or_sale='1' AND house_id=?";
+            $buy_table = mysqli_execute_query($connection, $sql, [$house_id]);
         
             while($row = mysqli_fetch_assoc($buy_table)){
         ?>

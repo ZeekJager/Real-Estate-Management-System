@@ -9,8 +9,8 @@
     $house_price = $_SESSION['house_price'];
     $tx_ref = $_SESSION['tx_ref'];
 
-    $sql = "SELECT * FROM house_table WHERE house_id='$house_id'";
-    $house_table = mysqli_query($connection, $sql);
+    $sql = "SELECT * FROM house_table WHERE house_id=?";
+    $house_table = mysqli_execute_query($connection, $sql, [$house_id]);
     $row_ = mysqli_fetch_assoc($house_table);
 ?>
 
@@ -37,25 +37,25 @@
 
         <?php
             /*--1) getting the buyer info from database--*/
-            $sql_1 = "SELECT * FROM user_table WHERE user_id='$from_user_id'";
-            $from_user_table = mysqli_query($connection, $sql_1);
+            $sql_1 = "SELECT * FROM user_table WHERE user_id=?";
+            $from_user_table = mysqli_execute_query($connection, $sql_1, [$from_user_id]);
             $row_1 = mysqli_fetch_assoc($from_user_table);
 
 
             /*--2) getting the saler info from database--*/
-            $sql_2 = "SELECT * FROM user_table WHERE user_id='$to_user_id'";
-            $to_user_table = mysqli_query($connection, $sql_2);
+            $sql_2 = "SELECT * FROM user_table WHERE user_id=?";
+            $to_user_table = mysqli_execute_query($connection, $sql_2, [$to_user_id]);
             $row_2 = mysqli_fetch_assoc($to_user_table);
 
 
             /*--3) storing the transaction in database--*/
-            $sql_3 = "INSERT INTO transaction_table (house_id, house_price, saler_user_id, buyer_user_id, tx_ref) VALUES ('$house_id', '$house_price', '$to_user_id', '$from_user_id', '$tx_ref')";
-            $insert_transaction = mysqli_query($connection, $sql_3);
+            $sql_3 = "INSERT INTO transaction_table (house_id, house_price, saler_user_id, buyer_user_id, tx_ref) VALUES (?, ?, ?, ?, ?)";
+            $insert_transaction = mysqli_execute_query($connection, $sql_3, [$house_id, $house_price, $to_user_id, $from_user_id, $tx_ref]);
 
 
             /*--4) storing the bought or rented house to buyer table--*/
-            $sql_4 = "SELECT * FROM user_table WHERE user_id='$from_user_id'";
-            $from_user_table_2 = mysqli_query($connection, $sql_4);
+            $sql_4 = "SELECT * FROM user_table WHERE user_id=?";
+            $from_user_table_2 = mysqli_execute_query($connection, $sql_4, [$from_user_id]);
             $row = mysqli_fetch_assoc($from_user_table_2);
 
             $house_bought = $row['house_bought'] + 1;
@@ -63,18 +63,18 @@
             $total_expense = $row['total_expense'] + $house_price;
 
             if($row_['buy_or_sale'] == 1){
-                $sql_4 = "UPDATE user_table SET house_bought ='$house_bought', total_expense = '$total_expense' WHERE user_id='$from_user_id'";
-                $update_house_bought = mysqli_query($connection, $sql_4);
+                $sql_4 = "UPDATE user_table SET house_bought =?, total_expense = ? WHERE user_id=?";
+                $update_house_bought = mysqli_execute_query($connection, $sql_4, [$house_bought, $total_expense, $from_user_id]);
             }
             else if($row_['buy_or_sale'] == 0){
-                $sql_4 = "UPDATE user_table SET house_rented_from_others ='$house_rented_from_others', total_expense = '$total_expense' WHERE user_id='$from_user_id'";
-                $update_house_rented_from_others = mysqli_query($connection, $sql_4);
+                $sql_4 = "UPDATE user_table SET house_rented_from_others =?, total_expense = ? WHERE user_id=?";
+                $update_house_rented_from_others = mysqli_execute_query($connection, $sql_4, [$house_rented_from_others, $total_expense, $from_user_id]);
             }
 
 
             /*--5) storing the sold or rented house to saler table--*/
-            $sql_5 = "SELECT * FROM user_table WHERE user_id='$to_user_id'";
-            $to_user_table_2 = mysqli_query($connection, $sql_5);
+            $sql_5 = "SELECT * FROM user_table WHERE user_id=?";
+            $to_user_table_2 = mysqli_execute_query($connection, $sql_5, [$to_user_id]);
             $row_2 = mysqli_fetch_assoc($to_user_table_2);
 
             $house_sold = $row_2['house_sold'] + 1;
@@ -82,18 +82,18 @@
             $total_sales = $row['total_sales'] + $house_price;
 
             if($row_['buy_or_sale'] == 1){
-                $sql_5 = "UPDATE user_table SET house_sold ='$house_sold', total_sales = '$total_sales' WHERE user_id='$to_user_id'";
-                $update_house_sold = mysqli_query($connection, $sql_5);
+                $sql_5 = "UPDATE user_table SET house_sold =?, total_sales = ? WHERE user_id=?";
+                $update_house_sold = mysqli_execute_query($connection, $sql_5, [$house_sold, $total_sales, $to_user_id]);
             }
             else if($row_['buy_or_sale'] == 0){
-                $sql_5 = "UPDATE user_table SET house_rented ='$house_rented', total_sales = '$total_sales' WHERE user_id='$to_user_id'";
-                $update_house_rented = mysqli_query($connection, $sql_5);
+                $sql_5 = "UPDATE user_table SET house_rented =?, total_sales = ? WHERE user_id=?";
+                $update_house_rented = mysqli_execute_query($connection, $sql_5, [$house_rented, $total_sales, $to_user_id]);
             }
 
 
             /*--6) delete the house from database--*/
-            $sql_6 = "DELETE FROM house_table WHERE house_id='$house_id'";
-            $delete_house = mysqli_query($connection, $sql_6);
+            $sql_6 = "DELETE FROM house_table WHERE house_id=?";
+            $delete_house = mysqli_execute_query($connection, $sql_6, [$house_id]);
         ?>
 
 

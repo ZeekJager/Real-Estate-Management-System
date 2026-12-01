@@ -52,8 +52,8 @@
 
 
                     <?php
-                        $sql_1 = "SELECT * FROM house_table WHERE buy_or_sale='1' AND user_id = '$user_id' ORDER BY house_price";
-                        $buy_table = mysqli_query($connection, $sql_1);
+                        $sql_1 = "SELECT * FROM house_table WHERE buy_or_sale='1' AND user_id = ? ORDER BY house_price";
+                        $buy_table = mysqli_execute_query($connection, $sql_1, [$user_id]);
                                 
                         if($buy_table -> num_rows > 0){
                             while($row = mysqli_fetch_assoc($buy_table)){

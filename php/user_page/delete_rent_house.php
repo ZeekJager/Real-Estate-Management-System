@@ -6,8 +6,8 @@
     $house_id = $_GET['house_id'];
 
     
-    $sql = "DELETE FROM house_table WHERE buy_or_sale='0' AND house_id='$house_id'";
-    $house_deleted = mysqli_query($connection, $sql);
+    $sql = "DELETE FROM house_table WHERE buy_or_sale='0' AND house_id=?";
+    $house_deleted = mysqli_execute_query($connection, $sql, [$house_id]);
 
 
     if($house_deleted == true){

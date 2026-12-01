@@ -14,8 +14,8 @@
         $video_title = $_POST['video_title'];
 
 
-        $sql = "INSERT INTO post_table (user_id, video_title, video) VALUES ('$user_id', '$video_title', '$file_name')";
-        $insert_post_into_table = $connection -> query($sql);
+        $sql = "INSERT INTO post_table (user_id, video_title, video) VALUES (?, ?, ?)";
+        $insert_post_into_table = mysqli_execute_query($connection, $sql, [$user_id, $video_title, $file_name]);
 
 
         if($insert_post_into_table == true){
