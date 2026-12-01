@@ -9,6 +9,8 @@
         'phone_already_exists'                    => ['error', 'An account with that phone number already exists.'],
         'email_verification_code_sending_failed'  => ['error', 'We could not send the email code. Check the address and try again.'],
         'phone_verification_code_sending_failed'  => ['error', 'We could not send the SMS code. Check the number and try again.'],
+        'invalid_contact'                         => ['error', 'Enter a valid email address and phone number.'],
+        'too_many_attempts'                       => ['error', 'Too many wrong codes. We\'ll send you new ones.'],
     ]);
 ?>
                 <form class="form-grid" action="../../php/sign_up_page/user_email_and_phone.php" method="post">

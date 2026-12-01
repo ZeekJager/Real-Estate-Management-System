@@ -184,7 +184,7 @@
                         <?php if ($is_owner): ?>
                             <a class="btn" href="<?= e(app_url('php/user_page/update_' . ($for_sale ? 'buy' : 'rent') . '_house.php?house_id=' . $house_id)) ?>">Edit listing <span class="btn__icon"><i class="fa-solid fa-pen" aria-hidden="true"></i></span></a>
                         <?php elseif ($user): ?>
-                            <a class="btn" href="<?= e(app_url('html/view_page/payment_page.php?house_price=' . (int) $house['house_price'])) ?>"><?= $for_sale ? 'Buy this home' : 'Rent this home' ?> <span class="btn__icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a>
+                            <a class="btn" href="<?= e(app_url('html/view_page/payment_page.php?house_id=' . $house_id)) ?>"><?= $for_sale ? 'Buy this home' : 'Rent this home' ?> <span class="btn__icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a>
                             <a class="btn btn--ghost" href="<?= e(app_url('html/view_page/chat_page.php?to_user_id=' . (int) $house['user_id'])) ?>">Message owner <span class="btn__icon"><i class="fa-solid fa-comment" aria-hidden="true"></i></span></a>
                             <a class="btn btn--ghost btn--plain" href="<?= e(app_url('html/view_page/profile_view_page.php?user_id=' . (int) $house['user_id'])) ?>">View owner profile</a>
                         <?php else: ?>

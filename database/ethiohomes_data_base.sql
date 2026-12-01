@@ -187,7 +187,8 @@ CREATE TABLE `transaction_table` (
   `house_price` int(10) NOT NULL,
   `saler_user_id` int(10) NOT NULL,
   `buyer_user_id` int(10) NOT NULL,
-  `tx_ref` int(15) NOT NULL
+  `tx_ref` varchar(64) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -325,7 +326,8 @@ ALTER TABLE `transaction_table`
   ADD UNIQUE KEY `house_id` (`house_id`),
   ADD KEY `house_id_2` (`house_id`),
   ADD KEY `saler_user_id` (`saler_user_id`),
-  ADD KEY `buyer_user_id` (`buyer_user_id`);
+  ADD KEY `buyer_user_id` (`buyer_user_id`),
+  ADD UNIQUE KEY `tx_ref` (`tx_ref`);
 
 --
 -- Indexes for table `user_report_table`

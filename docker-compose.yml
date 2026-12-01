@@ -13,6 +13,8 @@ services:
       # port is not published outside the compose network.
       DB_USER: root
       DB_PASSWORD: ""
+      # Local demo: simulated payments and on-screen sign-up codes.
+      APP_DEMO_MODE: "true"
     env_file:
       - path: .env
         required: false

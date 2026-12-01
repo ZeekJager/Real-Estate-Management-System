@@ -64,6 +64,14 @@ curl -s -o /dev/null -b "$JAR" "$BASE/php/user_page/delete_buy_house.php?house_i
 left=$(docker compose exec -T db mysql -uroot -N ethiohomes_data_base -e "SELECT COUNT(*) FROM house_table WHERE house_id=40" 2>/dev/null | tr -d '[:space:]')
 if [[ "$left" == "1" ]]; then echo "ok   foreign listing untouched"; else echo "FAIL foreign listing deleted (count=$left)"; fail=1; fi
 
+echo "== payments and sign-up cannot be skipped"
+before=$(docker compose exec -T db mysql -uroot -N ethiohomes_data_base -e "SELECT COUNT(*) FROM transaction_table" 2>/dev/null | tr -d '[:space:]')
+body=$(curl -s -b "$JAR" "$BASE/html/view_page/successfull_payment_page.php?tx_ref=eh-forged")
+after=$(docker compose exec -T db mysql -uroot -N ethiohomes_data_base -e "SELECT COUNT(*) FROM transaction_table" 2>/dev/null | tr -d '[:space:]')
+if [[ "$body" == *"Payment not confirmed"* && "$before" == "$after" ]]; then echo "ok   forged payment rejected"; else echo "FAIL forged payment accepted"; fail=1; fi
+loc=$(curl -s -o /dev/null -w '%{redirect_url}' "$BASE/php/sign_up_page/user_recording.php")
+if [[ "$loc" == *first_and_last_name.php ]]; then echo "ok   sign-up steps required"; else echo "FAIL sign-up skipped -> $loc"; fail=1; fi
+
 if docker compose logs --since "$START" app 2>/dev/null | grep -E "PHP Fatal error|PHP Parse error"; then
   echo "FAIL: PHP fatal errors in app log"
   fail=1
