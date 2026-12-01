@@ -95,6 +95,51 @@
         });
     });
 
+    // Voice search (Web Speech API) where the browser supports it.
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    document.querySelectorAll("[data-voice-search]").forEach((button) => {
+        const input = document.getElementById(button.dataset.voiceSearch);
+        if (!Recognition || !input) return;
+        button.hidden = false;
+        button.addEventListener("click", () => {
+            const recognition = new Recognition();
+            recognition.lang = document.documentElement.lang || "en";
+            recognition.interimResults = false;
+            button.classList.add("is-listening");
+            recognition.addEventListener("result", (event) => {
+                input.value = event.results[0][0].transcript;
+                if (input.form) input.form.requestSubmit();
+            });
+            recognition.addEventListener("end", () => button.classList.remove("is-listening"));
+            recognition.start();
+        });
+    });
+
+    // Photo gallery on the property page (buttons and arrow keys).
+    document.querySelectorAll("[data-gallery]").forEach((gallery) => {
+        const data = gallery.querySelector("[data-gallery-sources]");
+        const image = gallery.querySelector("[data-gallery-image]");
+        const counter = gallery.querySelector("[data-gallery-count]");
+        if (!data || !image) return;
+        const sources = JSON.parse(data.textContent);
+        let index = 0;
+        const show = (next) => {
+            index = (next + sources.length) % sources.length;
+            image.style.animation = "none";
+            void image.offsetWidth;
+            image.style.animation = "";
+            image.src = sources[index];
+            if (counter) counter.textContent = `${index + 1} / ${sources.length}`;
+        };
+        gallery.querySelector("[data-gallery-prev]").addEventListener("click", () => show(index - 1));
+        gallery.querySelector("[data-gallery-next]").addEventListener("click", () => show(index + 1));
+        gallery.addEventListener("keydown", (event) => {
+            if (event.key === "ArrowLeft") show(index - 1);
+            if (event.key === "ArrowRight") show(index + 1);
+        });
+        sources.slice(1).forEach((src) => { const preload = new Image(); preload.src = src; });
+    });
+
     // Show the chosen file name inside .file-drop zones.
     document.querySelectorAll(".file-drop input[type=file]").forEach((input) => {
         const label = input.closest(".file-drop").querySelector("[data-file-name]");
