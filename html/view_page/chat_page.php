@@ -2,242 +2,89 @@
     include ("../../php/connection.php");
     session_start();
     require_once __DIR__ . '/../../php/lib/auth.php';
-    require_login();
+    require_once __DIR__ . '/../../php/lib/view.php';
+    $from_user_id = require_login();
+    $user = current_user_row($connection);
 
-    if(isset($_SESSION['user_id'])){
-        $from_user_id = $_SESSION['user_id'];
-    }
+    $to_user_id = (int) ($_GET['to_user_id'] ?? 0);
+    $partner = $to_user_id && $to_user_id !== $from_user_id
+        ? mysqli_fetch_assoc(mysqli_execute_query($connection, 'SELECT user_id, user_name, user_image, user_online FROM user_table WHERE user_id = ?', [$to_user_id]))
+        : null;
+
+    // Everyone you have talked to, newest conversation first, with the last message.
+    $contacts = mysqli_fetch_all(mysqli_execute_query(
+        $connection,
+        'SELECT u.user_id, u.user_name, u.user_image, u.user_online, c.message
+           FROM (SELECT IF(from_user_id = ?, to_user_id, from_user_id) AS other_id, MAX(id) AS last_id
+                   FROM chat_table
+                  WHERE from_user_id = ? OR to_user_id = ?
+                  GROUP BY other_id) t
+           JOIN chat_table c ON c.id = t.last_id
+           JOIN user_table u ON u.user_id = t.other_id
+          ORDER BY t.last_id DESC',
+        [$from_user_id, $from_user_id, $from_user_id]
+    ), MYSQLI_ASSOC);
+
+    $messages = $partner ? mysqli_fetch_all(mysqli_execute_query(
+        $connection,
+        'SELECT from_user_id, message FROM chat_table
+          WHERE (from_user_id = ? AND to_user_id = ?) OR (from_user_id = ? AND to_user_id = ?)
+          ORDER BY id ASC',
+        [$from_user_id, $to_user_id, $to_user_id, $from_user_id]
+    ), MYSQLI_ASSOC) : [];
+
+    page_head($partner ? 'Chat with ' . $partner['user_name'] : 'Messages');
+    site_header('', $user, true);
 ?>
-
-
-
-
-
-<!DOCTYPE html>
-<html>
-<head>
-    <link rel="stylesheet" href="../../css/view_page/chat_page.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <title>EthioHomes</title>
-</head>
-<body>
-    <a href="view_page.php?house_id=<?php echo $_SESSION['house_id']; ?>"><i class="fa-solid fa-arrow-left" style="position: absolute; top: 10px; left: 10px; color: white; z-index: 1;"></i></a>
-    
-    
-    
-    
-    
-    <header>
-        <secttion class="users">
-            <div class="top">
-
-
-                <?php
-                    $sql_1 = "SELECT * FROM user_table WHERE user_id=?";
-                    $user_table = mysqli_execute_query($connection, $sql_1, [$from_user_id]);
-                    $row_1 = mysqli_fetch_assoc($user_table);
-                ?>
-
-
-                <div class="content">
-                <img src="../../z_databse_assets/<?php if($row_1['user_image']){ echo $row_1['user_image']; }else{ echo "user_profile_icon.png"; }?>" width="50" height="50">
-                    
-                    <div class="details">
-                        <span><?php echo $row_1['user_name'] ?></span>
-                        <p>Online</p>
-                    </div>
-                </div>
-            </div>
-
-
-            <div class="search">
-                <span class="text">Select a user below</span>
-                <input type="text" placeholder="Search User..." id="search_bar" onkeyup="search_user()">
-                <button> <i class="fa-solid fa-search"></i> </button>
-            </div>
-
-
-            <div class="users_list">
-
-
-                <?php
-                    $sql_2 = "SELECT * FROM user_table";
-                    $user_table_2 = mysqli_query($connection, $sql_2);
-                    
-                    if(mysqli_num_rows($user_table_2) > 0){
-                        while($row_2 = mysqli_fetch_assoc($user_table_2)){
-                            if($row_2['user_id'] == $from_user_id){
-                                continue;
-                            }
-                            $receiver_id = $row_2['user_id'];
-
-                            $sql_last_msg = "SELECT * FROM chat_table WHERE from_user_id=? AND to_user_id=? OR from_user_id=? AND to_user_id=? ORDER BY id DESC";
-                            $last_msg = mysqli_execute_query($connection, $sql_last_msg, [$from_user_id, $receiver_id, $receiver_id, $from_user_id]);
-                            $row_last_msg = mysqli_fetch_assoc($last_msg);
-                ?>
-
-
-                <a href="chat_page.php?to_user_id=<?php echo $row_2['user_id'] ?>" id="users">
-                    <div class="content">
-                    <img src="../../z_databse_assets/<?php if($row_2['user_image']){ echo $row_2['user_image']; }else{ echo "user_profile_icon.png"; }?>" width="30" height="30">
-
-                        <div class="details">
-                            <span><?php echo $row_2['user_name'] ?></span>
-
-                            <?php
-                                if(mysqli_num_rows($last_msg) > 0){ ?>
-                                    <p> <?php if(!empty($row_last_msg['message']) || $row_last_msg['message'] != ""){ echo $row_last_msg['message']; }else{ echo "No message yet"; } ?></p> <?php
-                                }
-                                else{ ?>
-                                    <p>No message</p> <?php
-                                }
-                            ?>
-                        </div>
-                    </div>
-
-                    <div class="status_dot" id="status_dot"><?php if($row_2['user_online'] == 1){  echo "<i class='fa-solid fa-circle'></i>"; }else{ echo "<i class='fa-solid fa-circle' style='color: gray;'></i>"; } ?></div>
+<main id="main" class="container">
+    <div class="chat" data-reveal="zoom">
+        <nav class="chat__list" aria-label="Conversations">
+            <div class="chat__head"><strong>Messages</strong></div>
+            <?php if ($partner && !in_array($partner['user_id'], array_column($contacts, 'user_id'))): ?>
+                <a class="chat__contact" aria-current="page" href="?to_user_id=<?= (int) $partner['user_id'] ?>">
+                    <img src="<?= e(upload_url($partner['user_image'], 'user_profile_icon.png')) ?>" alt="" width="42" height="42">
+                    <div><strong><?= e($partner['user_name']) ?></strong><small>New conversation</small></div>
                 </a>
+            <?php endif; ?>
+            <?php foreach ($contacts as $contact): ?>
+                <a class="chat__contact" href="?to_user_id=<?= (int) $contact['user_id'] ?>"<?= $partner && (int) $contact['user_id'] === (int) $partner['user_id'] ? ' aria-current="page"' : '' ?>>
+                    <img src="<?= e(upload_url($contact['user_image'], 'user_profile_icon.png')) ?>" alt="" width="42" height="42" loading="lazy">
+                    <div>
+                        <strong><?= e($contact['user_name']) ?></strong><?php if ($contact['user_online']): ?> <i class="fa-solid fa-circle accent" style="font-size: .45rem;" aria-label="online"></i><?php endif; ?>
+                        <small><?= e($contact['message']) ?></small>
+                    </div>
+                </a>
+            <?php endforeach; ?>
+            <?php if (!$contacts && !$partner): ?>
+                <p class="muted" style="padding: 18px;">No conversations yet. Message an owner from any listing.</p>
+            <?php endif; ?>
+        </nav>
 
-
-                <?php
-                        }
-                    }
-                    else{ ?>
-                        <div class="style">No users yet</div> <?php
-                    }
-                ?>
-            </div>
-        </secttion>
-    </header>
-
-
-
-
-
-    <main>
-        <section class="chat_area">
-
-
-            <?php
-                if(isset($_GET['to_user_id'])){
-                    $to_user_id = $_GET['to_user_id'];
-            ?>
-
-
-            <div class="top">
-
-                <?php
-                    $sql_3 = "SELECT * FROM user_table WHERE user_id = ?";
-                    $user_table_3 = mysqli_execute_query($connection, $sql_3, [$to_user_id]);
-                    $row_3 = mysqli_fetch_assoc($user_table_3);
-                ?>
-
-                <img src="../../z_databse_assets/<?php if($row_3['user_image']){ echo $row_3['user_image']; }else{ echo "user_profile_icon.png"; }?>" width="30" height="30">
-
-                <div class="details">
-                    <span><?php echo $row_3['user_name'] ?></span>
-                    <p><?php if($row_3['user_online'] == 1){ echo "Online"; }else{ echo "Offline"; } ?></p>
+        <section class="chat__window" aria-label="Conversation">
+            <?php if ($partner): ?>
+                <div class="chat__head person">
+                    <img src="<?= e(upload_url($partner['user_image'], 'user_profile_icon.png')) ?>" alt="" width="56" height="56" style="width: 40px; height: 40px;">
+                    <div>
+                        <strong><a href="<?= e(app_url('html/view_page/profile_view_page.php?user_id=' . (int) $partner['user_id'])) ?>"><?= e($partner['user_name']) ?></a></strong>
+                        <span class="muted" style="font-size: .8rem;"><?= $partner['user_online'] ? 'Online' : 'Offline' ?></span>
+                    </div>
                 </div>
-            </div>
-
-
-            <div class="chat_box">
-                
-
-                <?php
-                    $sql_4 = "SELECT * FROM chat_table";
-                    $chat_table = mysqli_query($connection, $sql_4);
-
-                    $sql_exists = "SELECT * FROM chat_table WHERE from_user_id=? AND to_user_id=? OR from_user_id=? AND to_user_id=?";
-                    $chat_exists = mysqli_execute_query($connection, $sql_exists, [$from_user_id, $to_user_id, $to_user_id, $from_user_id]);
-
-                    if(mysqli_num_rows($chat_exists) > 0){
-                        while($row_4 = mysqli_fetch_assoc($chat_table)){
-                ?>
-
-
-                <div class="chat outgoing">
-
-
-                    <?php
-                        if($row_4['from_user_id'] == $from_user_id && $row_4['to_user_id'] == $to_user_id){ ?>
-                            <div class="details">
-                                <p> <?php
-                                    echo $row_4['message']; ?>
-                                </p>
-                            </div> <?php
-                        }
-                    ?>
+                <div class="chat__messages" id="messages" aria-live="polite">
+                    <?php foreach ($messages as $message): ?>
+                        <div class="bubble<?= (int) $message['from_user_id'] === $from_user_id ? ' bubble--me' : '' ?>"><?= e($message['message']) ?></div>
+                    <?php endforeach; ?>
+                    <?php if (!$messages): ?><p class="muted" style="margin: auto;">Say hello to <?= e($partner['user_name']) ?>.</p><?php endif; ?>
                 </div>
-                
-
-                <div class="chat incoming">
-
-
-                    <?php
-                        if($row_4['from_user_id'] == $to_user_id && $row_4['to_user_id'] == $from_user_id){ ?>
-                            <img src="../../z_databse_assets/<?php if($row_3['user_image']){ echo $row_3['user_image']; }else{ echo "user_profile_icon.png"; }?>" width="30" height="30">
-                            
-                            <div class="details">
-                                <p> <?php
-                                    echo $row_4['message']; ?>
-                                </p>
-                            </div> <?php
-                        }
-                    ?>
-                </div>
-
-
-                <?php
-                        }
-                    }
-                    else{ ?>
-                        <style>
-                            .chat_box{
-                                display: flex;
-                                justify-content: center;
-                                align-items: center;
-                            }
-                        </style>
-
-                        <div class="style" style="color: blue; font-weight: 600;">Start Conversation with <?php echo $row_3['user_name'] ?></div><?php
-                    }
-                ?>
-            </div>
-
-
-            <form class="typing_area" action="../../php/view_page/chat_message_recording.php?to_user_id=<?php echo $to_user_id ?>" method="post">
-                <input type="text" placeholder="Message..." name="message">
-                <button type="submit" name="send"><i class="fa-solid fa-paper-plane"></i></button>
-            </form>
-
-
-            <?php
-                }
-                else{
-                    ?>
-                    <style>
-                        .chat_area{
-                            display: flex;
-                            justify-content: center;
-                            align-items: center;
-                            height: 100vh;
-                        }
-                        .style_2{
-                            color: blue;
-                            font-weight: 800;
-                        }
-                    </style>
-                    <div class="style_2">Start Conversation with any user</div><?php
-                }
-            ?>
+                <form class="chat__form" action="<?= e(app_url('php/view_page/chat_message_recording.php?to_user_id=' . (int) $partner['user_id'])) ?>" method="post">
+                    <label class="sr-only" for="message">Message</label>
+                    <input class="input" id="message" type="text" name="message" maxlength="1000" placeholder="Write a message…" autocomplete="off" required autofocus>
+                    <button class="btn btn--plain" type="submit" name="send">Send</button>
+                </form>
+                <script>document.getElementById("messages").scrollTop = 1e9;</script>
+            <?php else: ?>
+                <div class="empty-state" style="margin: auto; border: 0;"><i class="fa-regular fa-comments" aria-hidden="true"></i><p>Choose a conversation.</p></div>
+            <?php endif; ?>
         </section>
-    </main>
-
-
-
-
-
-    <script src="../../js/view_page/chat_page.js"></script>
-</body>
-</html>
+    </div>
+</main>
+<?php page_end(); ?>

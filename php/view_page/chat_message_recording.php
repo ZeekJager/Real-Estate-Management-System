@@ -20,7 +20,7 @@
         $insert_message = mysqli_execute_query($connection, $sql_1, [$from_user_id, $message, $to_user_id]);
 
         if($insert_message == true){
-                header("Location: ../../html/view_page/chat_page.php?to_user_id= $to_user_id");
+                header("Location: ../../html/view_page/chat_page.php?to_user_id=" . (int) $to_user_id);
         }
     }
 ?>
