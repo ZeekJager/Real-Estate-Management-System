@@ -10,17 +10,17 @@
                 
                 
         if(mysqli_num_rows($subscriber_table) > 0){
-            header("Location: ../../html/home_page.php?email_exists");
+            header("Location: ../../html/index.php?email_exists");
         }
         else{
             $sql_2 = "INSERT INTO subscriber_table (subscriber_email) VALUE (?)";
             $insert_subscriber_to_table = mysqli_execute_query($connection, $sql_2, [$subscriber_email]);
                 
             if($insert_subscriber_to_table == true){
-                header("Location: ../../html/home_page.php?subscribed");
+                header("Location: ../../html/index.php?subscribed");
             }
             else{
-                header("Location: ../../html/home_page.php?subscribtion_failed");
+                header("Location: ../../html/index.php?subscribtion_failed");
             }
         }
     }
