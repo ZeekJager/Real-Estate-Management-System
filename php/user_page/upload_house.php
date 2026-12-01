@@ -3,15 +3,17 @@
     session_start();
     require_once __DIR__ . '/../lib/auth.php';
     require_login();
+    require_once __DIR__ . '/../lib/uploads.php';
 
     $user_id = $_SESSION['user_id'];
 
 
     if(isset($_POST['upload'])){
-        $file_name = $_FILES['image']['name'];
-        $temp_name = $_FILES['image']['tmp_name'];
-        $destination = "../../z_databse_assets/". $file_name;
-        move_uploaded_file($temp_name, $destination);
+        $file_name = store_upload($_FILES['image'] ?? null, 'image');
+        if($file_name === null){
+            header("Location: ../../html/user_page/upload_page.php?upload_failed");
+            exit;
+        }
 
         $house_name = $_POST['house_name'];
         $house_price = $_POST['house_price'];

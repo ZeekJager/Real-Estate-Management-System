@@ -3,16 +3,22 @@
     session_start();
     require_once __DIR__ . '/../lib/auth.php';
     require_login();
+    require_once __DIR__ . '/../lib/uploads.php';
 
     $user_id = $_SESSION['user_id'];
 
 
     if(isset($_POST['update']))
     {
-        $file_name = $_FILES['image']['name'];
-        $temp_name = $_FILES['image']['tmp_name'];
-        $destination = "../../z_databse_assets/". $file_name;
-        move_uploaded_file($temp_name, $destination);
+        // The profile picture is optional: keep the current one unless a new file is sent.
+        $file_name = null;
+        if(upload_was_sent($_FILES['image'] ?? null)){
+            $file_name = store_upload($_FILES['image'], 'image');
+            if($file_name === null){
+                header("Location: ../../html/user_page/update_page.php?upload_failed");
+                exit;
+            }
+        }
 
         $user_name = $_POST['user_name'];
         $user_email = $_POST['user_email'];
@@ -22,7 +28,7 @@
         $user_chapa_api_key = $_POST['user_chapa_api_key'];
 
 
-        $sql = "UPDATE user_table SET user_image =?, user_name =?, user_email =?, user_phone =?, user_address =?, user_chapa_api_key = ? WHERE user_id=?";
+        $sql = "UPDATE user_table SET user_image = COALESCE(?, user_image), user_name =?, user_email =?, user_phone =?, user_address =?, user_chapa_api_key = ? WHERE user_id=?";
         $update_user = mysqli_execute_query($connection, $sql, [$file_name, $user_name, $user_email, $user_phone_number, $user_address, $user_chapa_api_key, $user_id]);
 
         // Leaving the password field blank keeps the current password.
