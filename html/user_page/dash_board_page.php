@@ -1,186 +1,112 @@
-<?php 
+<?php
     include ("../../php/connection.php");
     session_start();
     require_once __DIR__ . '/../../php/lib/auth.php';
-    require_login();
+    require_once __DIR__ . '/../../php/lib/view.php';
+    $user_id = require_login();
+    $user = current_user_row($connection);
 
-    $user_id = $_SESSION['user_id'];
+    $counts = mysqli_fetch_assoc(mysqli_execute_query(
+        $connection,
+        "SELECT COUNT(*) AS listings,
+                COALESCE(SUM(buy_or_sale = 1), 0) AS for_sale,
+                COALESCE(SUM(buy_or_sale = 0), 0) AS for_rent,
+                COALESCE(AVG(NULLIF(house_rating, 0)), 0) AS avg_rating
+           FROM house_table WHERE user_id = ?",
+        [$user_id]
+    ));
+    $recent = mysqli_fetch_all(mysqli_execute_query(
+        $connection,
+        'SELECT r.house_review, r.date, r.viewed, u.user_name, u.user_image, h.house_name, h.house_id
+           FROM house_review r
+           LEFT JOIN user_table u ON u.user_id = r.from_user_id
+           LEFT JOIN house_table h ON h.house_id = r.house_id
+          WHERE r.to_user_id = ?
+          ORDER BY r.id DESC
+          LIMIT 4',
+        [$user_id]
+    ), MYSQLI_ASSOC);
 
-    if(isset($_SESSION['user_id'])){
-        $sql_notifications = "SELECT * FROM house_review WHERE to_user_id=? AND viewed='0'";
-        $notifications_table = mysqli_execute_query($connection, $sql_notifications, [$user_id]);
+    $activity = [
+        'Sold'      => (int) $user['house_sold'],
+        'Rented out' => (int) $user['house_rented'],
+        'Bought'    => (int) $user['house_bought'],
+        'Rented in' => (int) $user['house_rented_from_others'],
+    ];
 
-        if(mysqli_num_rows($notifications_table) > 0){
-            $i = 0;
-            while($row_notifications = mysqli_fetch_assoc($notifications_table)){
-                $i++;
-            }
-
-            $_SESSION['number_of_notifications'] = $i;
-        }
-
-        $sql = "SELECT * FROM user_table WHERE user_id=?";
-        $user_table = mysqli_execute_query($connection, $sql, [$user_id]);
-
-        $row = mysqli_fetch_assoc($user_table);
+    $first_name = $user['first_name'] ?: $user['user_name'];
+    member_start($connection, $user, 'dashboard', 'Welcome back, ' . $first_name, 'Here is how your homes are doing.',
+        '<a class="btn" href="upload_page.php">List a home <span class="btn__icon"><i class="fa-solid fa-plus" aria-hidden="true"></i></span></a>');
 ?>
-
-
-
-
-
-<!DOCTYPE html>
-<html>
-<head>
-    <link rel="stylesheet" href="../../css/user_page.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <title>EthioHomes</title>
-</head>
-<body>
-    <a href="../home_page.php"><i class="fa-solid fa-arrow-left" style="color: white; position: absolute; top: 10px; left: 10px; z-index: 1;"></i></a>
-    
-    
-    
-    
-    
-    <!--header-->
-    <header id="header">
-        <!--brand name-->
-        <div class="brand_name">
-            <label id="label">Ethio<span>Homes</span></label><img id="arrow" src="../../assets/white_arrow_left.png" width="30" height="30" onclick="collapse_sidebar()">
-        </div>
-
-        
-        <!--options-->
-        <div class="options">
-            <div><a href="dash_board_page.php"><i class="fa-solid fa-gauge"></i>                                                                     <span id="option_labels">Dashboard</span></a></div>
-            <div><a href="profile_page.php"><i class="fa-solid fa-user"></i>                                                                        <span id="option_labels">Profile</span></a></div>
-            <div><a href="update_page.php"><i class="fas fa-user-edit navigation-icon"></i>                                                         <span id="option_labels">Update</span></a></div>
-            <div><a href="upload_page.php"><i class="fa-solid fa-upload"></i>                                                                       <span id="option_labels">Upload</span></a></div>
-            <div><a href="houses_page.php"><i class="fa-solid fa-house"></i>                                                                        <span id="option_labels">Houses</span></a></div>
-            <div style="position: relative;"><a href="notification_page.php"><i class="fa-solid fa-bell"></i>                                       <?php if(isset($_SESSION['number_of_notifications']) && $_SESSION['number_of_notifications'] != 0){?><span style="position: absolute; top: 0; left: 10px; color: white; font-size: 14px; font-weight: 600; border-radius: 100%; padding: 4px; background: red;"><?php echo $_SESSION['number_of_notifications']; ?></span> <?php } ?> <span id="option_labels">Notifications</span></a></div>
-            <div><a href="post_page.php"><i class="fa-solid fa-cloud"></i>                                                                          <span id="option_labels">Post</span></a></div>
-            <div><a href="../../php/user_page/log_out.php"><i class="fa-solid fa-right-from-bracket" style="transform: rotate(-180deg);"></i>       <span id="option_labels">Logout</span></a></div>
-        </div>
-    </header>
-
-
-    
-
-    
-    <!--Dashboard container-->
-    <div class="dash_board_container">
-        <!--cards container-->
-            <div class="cards_container">
-                <div class="card house_sold">
-                    <p>House Sold</p>
-                    <p><?php echo $row['house_sold'] ?></p>
-                </div>
-
-                <div class="card house_rented_out">
-                    <p>House Rented</p>
-                    <p><?php echo $row['house_rented'] ?></p>
-                </div>
-
-                <div class="card house_bought">
-                    <p>House Bought</p>
-                    <p><?php echo $row['house_bought'] ?></p>
-                </div>
-
-                <div class="card house_rented_in">
-                    <p>House Rented In</p>
-                    <p><?php echo $row['house_rented_from_others'] ?></p>
-                </div>
+            <div class="kpi-grid" data-stagger>
+                <div class="kpi"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Active listings</span><strong data-count="<?= (int) $counts['listings'] ?>"><?= (int) $counts['listings'] ?></strong></div>
+                <div class="kpi"><i class="fa-solid fa-tag" aria-hidden="true"></i><span>For sale / rent</span><strong><?= (int) $counts['for_sale'] ?> / <?= (int) $counts['for_rent'] ?></strong></div>
+                <div class="kpi"><i class="fa-solid fa-sack-dollar" aria-hidden="true"></i><span>Total sales (ETB)</span><strong data-count="<?= (int) $user['total_sales'] ?>"><?= e(number_format((int) $user['total_sales'])) ?></strong></div>
+                <div class="kpi"><i class="fa-solid fa-star" aria-hidden="true"></i><span>Average rating</span><strong><?= e(number_format((float) $counts['avg_rating'], 1)) ?></strong></div>
             </div>
 
+            <div class="detail" style="gap: 24px;">
+                <section class="panel" data-reveal>
+                    <div class="row row--between">
+                        <h2>Activity</h2>
+                        <span class="muted" style="font-size: .85rem;">Purchases: ETB <?= e(number_format((int) $user['total_expense'])) ?></span>
+                    </div>
+                    <div style="position: relative; height: 280px;">
+                        <canvas id="activity_chart" role="img" aria-label="Homes sold, rented out, bought and rented in"></canvas>
+                    </div>
+                </section>
 
-            <div class="graphs_container">
-                <div class="graph bar_graph_container">
-                    <canvas id="bar_graph" width="300" height="300"></canvas>
-                </div>
-
-                <div class="graph pie_chart_container">
-                    <canvas id="pie_chart" width="300" height="100"></canvas>
-                </div>
+                <section class="panel" data-reveal="right">
+                    <div class="row row--between">
+                        <h2>Latest reviews</h2>
+                        <a class="link-arrow" href="notification_page.php">All <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                    <?php if ($recent): ?>
+                        <?php foreach ($recent as $review): ?>
+                            <div class="review">
+                                <img src="<?= e(upload_url($review['user_image'] ?? '', 'user_profile_icon.png')) ?>" alt="" width="40" height="40">
+                                <div>
+                                    <strong><?= e($review['user_name'] ?? 'Former member') ?><?php if (!$review['viewed']): ?> <span class="badge">new</span><?php endif; ?></strong>
+                                    <p><?= e($review['house_review']) ?></p>
+                                    <a class="muted" style="font-size: .8rem;" href="<?= e(app_url('html/view_page/view_page.php?house_id=' . (int) $review['house_id'])) ?>">on <?= e($review['house_name'] ?? 'a removed listing') ?></a>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <p class="muted">No reviews yet.</p>
+                    <?php endif; ?>
+                </section>
             </div>
 
-
-            <div class="sales_container">
-                <div class="card total_sales">
-                    <p>Sales</p>
-                    <p>ETB <span><?php echo $row['total_sales'] ?></span></p>
-                </div>
-
-                <div class="card total_expense">
-                    <p>Purchase</p>
-                    <p>ETB <span><?php echo $row['total_expense'] ?></span></p>
-                </div>
-            </div>
-    </div>
-
-
-
-
-    
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- <script src="node_modules/chart.js/dist/chart.cjs"></script>
-    <script src="node_modules/chart.js/dist/chart.js"></script>
-    <script src="node_modules/chart.js/dist/chart.js.map"></script>
-    <script src="node_modules/chart.js/dist/chart.umd.js"></script>
-    <script src="node_modules/chart.js/dist/chart.umd.map"></script> -->
-    <script src="../../js/user_page.js"></script>
-    <script>
-        const bar_graph = document.getElementById('bar_graph');
-
-        new Chart(bar_graph, {
-            type: 'bar',
-            data: {
-            labels: ['Sold', 'Rented', 'Bought', 'RentedIn'],
-            datasets: [{
-                label: 'Number of houses',
-                data: [<?php echo $row['house_sold'] ?>, <?php echo $row['house_rented'] ?>, <?php echo $row['house_bought'] ?>, <?php echo $row['house_rented_from_others'] ?>],
-                borderWidth: 1
-            }]
-            },
-            options: {
-            scales: {
-                y: {
-                beginAtZero: true
-                }
-            }
-            }
-        });
-    </script>
-
-    <script>
-        const pie_chart = document.getElementById('pie_chart');
-
-        new Chart(pie_chart, {
-            type: 'doughnut',
-            data: {
-            labels: ['Sold', 'Rented', 'Bought', 'RentedIn'],
-            datasets: [{
-                label: 'Number of houses',
-                data: [<?php echo $row['house_sold'] ?>, <?php echo $row['house_rented'] ?>, <?php echo $row['house_bought'] ?>, <?php echo $row['house_rented_from_others'] ?>],
-                borderWidth: 1
-            }]
-            },
-            options: {
-            scales: {
-                y: {
-                beginAtZero: true
-                }
-            }
-            }
-        });
-    </script>
-
-</body>
-</html>
-
-<?php
-    }
-    else{
-        header("Location: ../log_in_page.php?user_page=2");
-    }
-?>
+            <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+            <script type="application/json" id="activity_data"><?= json_encode($activity) ?></script>
+            <script>
+                window.addEventListener("load", () => {
+                    const data = JSON.parse(document.getElementById("activity_data").textContent);
+                    const css = getComputedStyle(document.documentElement);
+                    Chart.defaults.color = css.getPropertyValue("--muted").trim();
+                    Chart.defaults.font.family = "Inter, system-ui, sans-serif";
+                    new Chart(document.getElementById("activity_chart"), {
+                        type: "bar",
+                        data: {
+                            labels: Object.keys(data),
+                            datasets: [{
+                                label: "Homes",
+                                data: Object.values(data),
+                                backgroundColor: ["#2fd29a", "#1fa57a", "#d9c7a3", "#5b7a99"],
+                                borderRadius: 10,
+                                maxBarThickness: 56,
+                            }],
+                        },
+                        options: {
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "rgba(255,255,255,.06)" } },
+                                x: { grid: { display: false } },
+                            },
+                        },
+                    });
+                });
+            </script>
+<?php member_end(); ?>
