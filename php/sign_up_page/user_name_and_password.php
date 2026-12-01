@@ -18,7 +18,7 @@
             }
             else{
                 $_SESSION['user_name'] = $_POST['user_name'];
-                $_SESSION['user_password'] = $_POST['user_password'];
+                $_SESSION['user_password'] = password_hash($_POST['user_password'], PASSWORD_DEFAULT);
         
                 header("Location: ../../html/sign_up_page/user_email_and_phone.php");
             }
