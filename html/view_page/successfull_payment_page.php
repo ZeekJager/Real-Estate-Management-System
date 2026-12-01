@@ -2,113 +2,53 @@
     include ("../../php/connection.php");
     session_start();
     require_once __DIR__ . '/../../php/lib/auth.php';
-    require_login();
+    require_once __DIR__ . '/../../php/lib/view.php';
+    require_once __DIR__ . '/../../php/lib/payments.php';
+    $buyer_id = require_login();
+    $user = current_user_row($connection);
 
-    if(isset($_SESSION['user_id'])){
-    $from_user_id = $_SESSION['user_id'];
-    $to_user_id = $_SESSION['to_user_id'];
-    $house_id = $_SESSION['house_id'];
-    $house_price = $_SESSION['house_price'];
-    $tx_ref = $_SESSION['tx_ref'];
+    $tx_ref = (string) ($_GET['tx_ref'] ?? '');
+    $pending = $_SESSION['pending_payment'] ?? null;
+    $ok = false;
+    $message = 'We could not confirm this payment. If you were charged, contact us with your reference.';
 
-    $sql = "SELECT * FROM house_table WHERE house_id=?";
-    $house_table = mysqli_execute_query($connection, $sql, [$house_id]);
-    $row_ = mysqli_fetch_assoc($house_table);
+    // Only the payment started in this session can be confirmed, and only once.
+    if ($pending && hash_equals($pending['tx_ref'], $tx_ref) && $pending['buyer_id'] === $buyer_id) {
+        $verified = chapa_public_key()
+            ? chapa_verified_amount($tx_ref)
+            : (demo_mode() ? (float) $pending['amount'] : null);
+
+        if ($verified !== null && (int) round($verified) === $pending['amount']) {
+            $house = mysqli_fetch_assoc(mysqli_execute_query($connection,
+                'SELECT h.house_name, h.buy_or_sale, u.user_name FROM house_table h JOIN user_table u ON u.user_id = h.user_id WHERE h.house_id = ?',
+                [$pending['house_id']]));
+            if ($house && record_purchase($connection, $pending)) {
+                $ok = true;
+            } else {
+                $message = 'This payment has already been recorded.';
+            }
+        } else {
+            $message = 'Chapa has not confirmed this payment (yet). If you completed it, refresh this page in a minute.';
+        }
+        if ($ok) {
+            unset($_SESSION['pending_payment']);
+        }
+    }
+
+    auth_start($ok ? 'Payment complete' : 'Payment not confirmed', $ok ? 'Congratulations on your new place!' : 'Nothing was recorded.', null, 'woman_spreading_her_arm.jpg', 'Checkout');
+    if ($ok) {
 ?>
-
-
-
-
-
-<!DOCTYPE html>
-<html>
-<head>
-    <link rel="stylesheet" href="../../css/view_page/successfull_payment_page.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <title>EthioHomes</title>
-</head>
-<body>
-    <a href="../buy_page.php"><i class="fa-solid fa-arrow-left" style="color: #00082c; position: absolute; top: 50px; left: 50px; transition: 1s;"></i></a>
-    
-    
-    
-    
-    <!--container-->
-    <div class="container">
-
-
-        <?php
-            /*--1) getting the buyer info from database--*/
-            $sql_1 = "SELECT * FROM user_table WHERE user_id=?";
-            $from_user_table = mysqli_execute_query($connection, $sql_1, [$from_user_id]);
-            $row_1 = mysqli_fetch_assoc($from_user_table);
-
-
-            /*--2) getting the saler info from database--*/
-            $sql_2 = "SELECT * FROM user_table WHERE user_id=?";
-            $to_user_table = mysqli_execute_query($connection, $sql_2, [$to_user_id]);
-            $row_2 = mysqli_fetch_assoc($to_user_table);
-
-
-            /*--3) storing the transaction in database--*/
-            $sql_3 = "INSERT INTO transaction_table (house_id, house_price, saler_user_id, buyer_user_id, tx_ref) VALUES (?, ?, ?, ?, ?)";
-            $insert_transaction = mysqli_execute_query($connection, $sql_3, [$house_id, $house_price, $to_user_id, $from_user_id, $tx_ref]);
-
-
-            /*--4) storing the bought or rented house to buyer table--*/
-            $sql_4 = "SELECT * FROM user_table WHERE user_id=?";
-            $from_user_table_2 = mysqli_execute_query($connection, $sql_4, [$from_user_id]);
-            $row = mysqli_fetch_assoc($from_user_table_2);
-
-            $house_bought = $row['house_bought'] + 1;
-            $house_rented_from_others = $row['house_rented_from_others'] + 1;
-            $total_expense = $row['total_expense'] + $house_price;
-
-            if($row_['buy_or_sale'] == 1){
-                $sql_4 = "UPDATE user_table SET house_bought =?, total_expense = ? WHERE user_id=?";
-                $update_house_bought = mysqli_execute_query($connection, $sql_4, [$house_bought, $total_expense, $from_user_id]);
-            }
-            else if($row_['buy_or_sale'] == 0){
-                $sql_4 = "UPDATE user_table SET house_rented_from_others =?, total_expense = ? WHERE user_id=?";
-                $update_house_rented_from_others = mysqli_execute_query($connection, $sql_4, [$house_rented_from_others, $total_expense, $from_user_id]);
-            }
-
-
-            /*--5) storing the sold or rented house to saler table--*/
-            $sql_5 = "SELECT * FROM user_table WHERE user_id=?";
-            $to_user_table_2 = mysqli_execute_query($connection, $sql_5, [$to_user_id]);
-            $row_2 = mysqli_fetch_assoc($to_user_table_2);
-
-            $house_sold = $row_2['house_sold'] + 1;
-            $house_rented = $row_2['house_rented'] + 1;
-            $total_sales = $row['total_sales'] + $house_price;
-
-            if($row_['buy_or_sale'] == 1){
-                $sql_5 = "UPDATE user_table SET house_sold =?, total_sales = ? WHERE user_id=?";
-                $update_house_sold = mysqli_execute_query($connection, $sql_5, [$house_sold, $total_sales, $to_user_id]);
-            }
-            else if($row_['buy_or_sale'] == 0){
-                $sql_5 = "UPDATE user_table SET house_rented =?, total_sales = ? WHERE user_id=?";
-                $update_house_rented = mysqli_execute_query($connection, $sql_5, [$house_rented, $total_sales, $to_user_id]);
-            }
-
-
-            /*--6) delete the house from database--*/
-            $sql_6 = "DELETE FROM house_table WHERE house_id=?";
-            $delete_house = mysqli_execute_query($connection, $sql_6, [$house_id]);
-        ?>
-
-
-        <h2>Congratulations, <span><?php echo $row_1['user_name']; ?></span></h2>
-        <h3>Your payment was successfully made</h2>
-        <h3>You paid, <span>ETB <?php echo $house_price; ?></span> to <span><?php echo $row_2['user_name']; ?></span></h3>
-    </div>
-</body>
-</html>
-
+                <div class="alert alert--success" role="status" style="margin-bottom: 20px;"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                    You paid ETB <?= e(format_price($pending['amount'])) ?> to <?= e($house['user_name']) ?> for <?= e($house['house_name']) ?>.
+                </div>
+                <p class="muted" style="font-size: .88rem; margin-bottom: 20px;">Reference <code><?= e($tx_ref) ?></code></p>
+                <div class="row">
+                    <a class="btn" href="<?= e(app_url('html/user_page/dash_board_page.php')) ?>">Go to dashboard <span class="btn__icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a>
+                    <a class="btn btn--ghost btn--plain" href="<?= e(app_url('html/view_page/chat_page.php')) ?>">Message the owner</a>
+                </div>
 <?php
+    } else {
+        alert('error', $message);
+        echo '<a class="btn" style="margin-top: 18px;" href="' . e(app_url('html/explore_page/all_property_page.php')) . '">Back to homes <span class="btn__icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a>';
     }
-    else{
-        header("Location: ../log_in_page.php?success_page=2");
-    }
-?>
+    auth_end();

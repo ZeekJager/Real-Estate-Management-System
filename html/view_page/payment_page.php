@@ -2,66 +2,49 @@
     include ("../../php/connection.php");
     session_start();
     require_once __DIR__ . '/../../php/lib/auth.php';
-    require_login();
+    require_once __DIR__ . '/../../php/lib/view.php';
+    require_once __DIR__ . '/../../php/lib/payments.php';
+    $buyer_id = require_login();
+    $user = current_user_row($connection);
 
-    if(isset($_GET['house_price'])){
-        $house_price = $_GET['house_price'];
-    }
-?>
-
-
-
-
-
-<!DOCTYPE html>
-<html>
-<head>
-    <link rel="stylesheet" href="../../css/view_page/payment_information.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <title>EthioHomes</title>
-</head>
-<body>
-    <!--container   1-->
-    <div class="container">
-        <!--description-->
-        <div class="description">
-            <h2>Payment Information</h2>
-
-            <div class="image">
-                <img src="../../assets/chapa_logo.webp">
-            </div>
-
-            <p>Connect with chapa:</p>
-            <div>
-                <a href="https://www.facebook.com/chapa"><i class="fa-brands fa-facebook"></i></a>
-                <a href="https://www.instagram.com/chapa"><i class="fa-brands fa-square-instagram"></i></a>
-                <a href="https://www.twitter.com/chapa"><i class="fa-brands fa-square-x-twitter"></i></a>
-            </div>
-
-
-            <div class="blue_circle"></div>
-        </div>
-
-
-
-
-
-        <!--contact form-->
-        <div class="contact_form">
-            <h2>Credientials</h2>
-
-            <form action="confirm_payment_page.php?house_price=<?php echo $house_price ?>" method="post">
-                <p><i class="fa-regular fa-user"></i>   <input type="text" placeholder="First Name" name="first_name" required></p>
-                <p><i class="fa-solid fa-user"></i></i> <input type="text" placeholder="Last Name" name="last_name" required></p>
-                <p><i class="fa-solid fa-envelope"></i> <input type="email" placeholder="E-mail" name="email" required></p>
-                <p><i class="fa-solid fa-key"></i>     <input type="text" placeholder="Your Chapa API Key" name="tx_ref"></p>
-                <p>                                     <input type="hidden" name="amount" value="<?php echo $house_price ?>"></p>
-
-                <div>
-                    <button type="submit" name="continue">Continue</button>
-                </div>
-            </form>
+/** Small card summarising the home being paid for. */
+function payment_summary(array $house): void
+{
+    $for_sale = (int) $house['buy_or_sale'] === 1;
+    ?>
+    <div class="row" style="flex-wrap: nowrap; gap: 16px; padding: 14px; border-radius: 14px; background: var(--surface-2); margin-bottom: 22px;">
+        <img class="thumb" src="<?= e(upload_url($house['house_image'])) ?>" alt="" width="96" height="72" style="width: 96px; height: 72px;">
+        <div>
+            <strong><?= e($house['house_name']) ?></strong>
+            <p class="muted" style="font-size: .85rem;"><?= e($house['house_location']) ?> · <?= $for_sale ? 'Purchase' : 'Monthly rent' ?></p>
+            <p class="accent" style="font-weight: 700;">ETB <?= e(format_price($house['house_price'])) ?></p>
         </div>
     </div>
-</body>
-</html>
+    <?php
+}
+
+    $house_id = (int) ($_GET['house_id'] ?? $_SESSION['house_id'] ?? 0);
+    $house = mysqli_fetch_assoc(mysqli_execute_query($connection, 'SELECT * FROM house_table WHERE house_id = ?', [$house_id]));
+
+    auth_start('Checkout', 'Confirm your details. You will pay securely on Chapa.', null, 'house_with_car.jpg', 'Secure payment');
+
+    if (!$house) {
+        alert('error', 'This home is no longer available.');
+        echo '<a class="btn" style="margin-top: 18px;" href="' . e(app_url('html/explore_page/all_property_page.php')) . '">Browse homes <span class="btn__icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a>';
+    } elseif ((int) $house['user_id'] === $buyer_id) {
+        alert('info', 'This is your own listing.');
+    } else {
+        payment_summary($house);
+?>
+                <form class="form-grid" action="confirm_payment_page.php?house_id=<?= (int) $house['house_id'] ?>" method="post">
+                    <div class="form-grid form-grid--2">
+                        <div class="field"><label for="first_name">First name</label><input id="first_name" type="text" name="first_name" value="<?= e($user['first_name']) ?>" autocomplete="given-name" required></div>
+                        <div class="field"><label for="last_name">Last name</label><input id="last_name" type="text" name="last_name" value="<?= e($user['last_name']) ?>" autocomplete="family-name" required></div>
+                    </div>
+                    <div class="field"><label for="email">Email for the receipt</label><input id="email" type="email" name="email" value="<?= e($user['user_email']) ?>" autocomplete="email" required></div>
+                    <button class="btn" type="submit" name="continue" style="justify-self: start; margin-top: 8px;">Review payment <span class="btn__icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></button>
+                </form>
+                <p class="muted row" style="margin-top: 20px; font-size: .82rem;"><i class="fa-solid fa-lock accent" aria-hidden="true"></i> Payments are processed by <img src="<?= e(asset_url('chapa_logo.webp')) ?>" alt="Chapa" height="18" style="height: 18px; width: auto;"></p>
+<?php
+    }
+    auth_end();

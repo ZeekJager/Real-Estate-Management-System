@@ -2,70 +2,80 @@
     include ("../../php/connection.php");
     session_start();
     require_once __DIR__ . '/../../php/lib/auth.php';
-    require_login();
+    require_once __DIR__ . '/../../php/lib/view.php';
+    require_once __DIR__ . '/../../php/lib/payments.php';
+    $buyer_id = require_login();
+    $user = current_user_row($connection);
 
-    if(isset($_SESSION['to_user_id'])){
-        $to_user_id = $_SESSION['to_user_id'];
-    }
-?>
-
-
-
-
-
-<!DOCTYPE html>
-<html>
-<head>
-    <link rel="stylesheet" href="../../css/view_page/confirm_payment_page.css">
-    <title>EthioHomes</title>
-</head>
-<body>
-    <!--container-->
-    <div class="container">
-
-
-        <?php
-            if(isset($_POST['continue']) && isset($_GET['house_price'])){
-                $house_price = $_GET['house_price'];
-                $first_name = $_POST['first_name'];
-                $last_name = $_POST['last_name'];
-                $email = $_POST['email'];
-
-                $sql = "SELECT * FROM user_table WHERE user_id=?";
-                $saler_table = mysqli_execute_query($connection, $sql, [$to_user_id]);
-                $row = mysqli_fetch_assoc($saler_table);
-
-                $saler_chapa_api_key = $row['user_chapa_api_key'];
-                $saler_chapa_api_key = "CHAPUBK_TEST-54gUPu3nt4itb8I6KZaInuI5cOPLZgNK";
-                $tx_ref = mt_rand(100000, 999999);
-                $_SESSION['tx_ref'] = $tx_ref;
-        ?>
-
-
-        <h2>Are you sure you want to continue with the payment</h2>
-
-
-        <form method="POST" action="https://api.chapa.co/v1/hosted/pay" >
-            <input type="hidden" name="public_key" value="<?php echo $saler_chapa_api_key; ?>" />
-            <input type="hidden" name="tx_ref" value="<?php echo $tx_ref; ?>" />
-            <input type="hidden" name="amount" value="<?php echo $house_price; ?>" />
-            <input type="hidden" name="currency" value="ETB" />
-            <input type="hidden" name="email" value="<?php echo $email; ?>" />
-            <input type="hidden" name="first_name" value="<?php echo $first_name; ?>" />
-            <input type="hidden" name="last_name" value="<?php echo $last_name; ?>" />
-            <input type="hidden" name="title" value="EthioHomes" />
-            <input type="hidden" name="description" value="EthioHomes is a lifestyle" />
-            <input type="hidden" name="logo" value="https://localhost/ethiohomes/assets/house_with_iron_gate.png" />
-            <input type="hidden" name="callback_url" value="https://localhost/ethiohomes/html/view_page/successfull_payment_page.php" />
-            <input type="hidden" name="return_url" value="https://localhost/ethiohomes/html/view_page/successfull_payment_page.php" />
-            <input type="hidden" name="meta[title]" value="test" />
-            <button type="submit">Confirm</button>
-        </form>
-
-
-        <?php
-            }
-        ?>
+/** Small card summarising the home being paid for. */
+function payment_summary(array $house): void
+{
+    $for_sale = (int) $house['buy_or_sale'] === 1;
+    ?>
+    <div class="row" style="flex-wrap: nowrap; gap: 16px; padding: 14px; border-radius: 14px; background: var(--surface-2); margin-bottom: 22px;">
+        <img class="thumb" src="<?= e(upload_url($house['house_image'])) ?>" alt="" width="96" height="72" style="width: 96px; height: 72px;">
+        <div>
+            <strong><?= e($house['house_name']) ?></strong>
+            <p class="muted" style="font-size: .85rem;"><?= e($house['house_location']) ?> · <?= $for_sale ? 'Purchase' : 'Monthly rent' ?></p>
+            <p class="accent" style="font-weight: 700;">ETB <?= e(format_price($house['house_price'])) ?></p>
+        </div>
     </div>
-</body>
-</html>
+    <?php
+}
+
+    $house_id = (int) ($_GET['house_id'] ?? 0);
+    $house = mysqli_fetch_assoc(mysqli_execute_query($connection, 'SELECT * FROM house_table WHERE house_id = ?', [$house_id]));
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$house || (int) $house['user_id'] === $buyer_id) {
+        header('Location: payment_page.php?house_id=' . $house_id);
+        exit;
+    }
+
+    // The amount always comes from the database, never from the browser.
+    $tx_ref = new_tx_ref();
+    $_SESSION['pending_payment'] = [
+        'tx_ref'   => $tx_ref,
+        'house_id' => (int) $house['house_id'],
+        'amount'   => (int) $house['house_price'],
+        'buyer_id' => $buyer_id,
+    ];
+
+    $first_name = trim((string) ($_POST['first_name'] ?? ''));
+    $last_name = trim((string) ($_POST['last_name'] ?? ''));
+    $email = filter_var($_POST['email'] ?? '', FILTER_VALIDATE_EMAIL) ?: $user['user_email'];
+    $public_key = chapa_public_key();
+    $return_url = absolute_url('html/view_page/successfull_payment_page.php?tx_ref=' . $tx_ref);
+
+    auth_start('Review and pay', 'Check the details below, then continue to Chapa to pay.', null, 'house_with_car.jpg', 'Secure payment');
+    payment_summary($house);
+?>
+                <dl class="stack" style="margin-bottom: 22px; font-size: .92rem;">
+                    <div class="row row--between"><dt class="muted">Payer</dt><dd><?= e(trim($first_name . ' ' . $last_name)) ?></dd></div>
+                    <div class="row row--between"><dt class="muted">Receipt to</dt><dd><?= e($email) ?></dd></div>
+                    <div class="row row--between"><dt class="muted">Reference</dt><dd><code><?= e($tx_ref) ?></code></dd></div>
+                </dl>
+
+                <?php if ($public_key): ?>
+                    <form method="post" action="https://api.chapa.co/v1/hosted/pay">
+                        <input type="hidden" name="public_key" value="<?= e($public_key) ?>">
+                        <input type="hidden" name="tx_ref" value="<?= e($tx_ref) ?>">
+                        <input type="hidden" name="amount" value="<?= (int) $house['house_price'] ?>">
+                        <input type="hidden" name="currency" value="ETB">
+                        <input type="hidden" name="email" value="<?= e($email) ?>">
+                        <input type="hidden" name="first_name" value="<?= e($first_name) ?>">
+                        <input type="hidden" name="last_name" value="<?= e($last_name) ?>">
+                        <input type="hidden" name="title" value="EthioHomes">
+                        <input type="hidden" name="description" value="<?= e('Payment for ' . $house['house_name']) ?>">
+                        <input type="hidden" name="logo" value="<?= e(absolute_url('assets/logo.png')) ?>">
+                        <input type="hidden" name="callback_url" value="<?= e($return_url) ?>">
+                        <input type="hidden" name="return_url" value="<?= e($return_url) ?>">
+                        <button class="btn" type="submit">Pay ETB <?= e(format_price($house['house_price'])) ?> with Chapa <span class="btn__icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></button>
+                    </form>
+                <?php elseif (demo_mode()): ?>
+                    <?php alert('info', 'Demo mode: Chapa is not configured, so this payment is simulated.'); ?>
+                    <a class="btn" style="margin-top: 16px;" href="<?= e($return_url) ?>">Simulate payment <span class="btn__icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a>
+                <?php else: ?>
+                    <?php alert('error', 'Online payments are not configured yet. Please contact the owner directly.'); ?>
+                <?php endif; ?>
+                <p style="margin-top: 18px;"><a class="muted" href="<?= e(app_url('html/view_page/view_page.php?house_id=' . (int) $house['house_id'])) ?>">Cancel</a></p>
+<?php auth_end(); ?>

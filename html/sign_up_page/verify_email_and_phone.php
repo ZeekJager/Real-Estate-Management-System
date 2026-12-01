@@ -7,6 +7,15 @@
     alerts_from_query([
         'invalid_verification_code' => ['error', 'Those codes don\'t match. Check them and try again.'],
     ]);
+
+    // Demo mode only: email/SMS are not configured, so show the codes here.
+    $demo_codes = $_SESSION['demo_codes'] ?? [];
+    if ($demo_codes) {
+        $parts = [];
+        if (isset($demo_codes['email'])) { $parts[] = 'email code ' . $demo_codes['email']; }
+        if (isset($demo_codes['sms'])) { $parts[] = 'SMS code ' . $demo_codes['sms']; }
+        alert('info', 'Demo mode: ' . implode(', ', $parts) . '.');
+    }
 ?>
                 <form class="form-grid" action="../../php/sign_up_page/verify_email_and_phone.php" method="post">
                     <div class="field">
