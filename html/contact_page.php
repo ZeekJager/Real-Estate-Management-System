@@ -11,7 +11,7 @@
     <section class="page-hero">
         <div class="container">
             <span class="eyebrow" data-reveal>Get in touch</span>
-            <h1 class="display display--lg" style="margin-top: 14px;" data-reveal>Let's talk<br>about <span class="accent">your place.</span></h1>
+            <h1 class="display display--lg" style="margin-top: 14px;" data-reveal>Let's talk<br>about your place.</h1>
             <p class="lead" data-reveal>Questions about a listing, selling with us or your account? Send us a message and we'll reply by email.</p>
         </div>
     </section>

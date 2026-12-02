@@ -143,7 +143,7 @@ function site_footer(): void
     <footer class="site-footer">
         <div class="container">
             <div class="site-footer__cta" data-reveal>
-                <h2 class="display display--md">Ready to find<br><span class="accent">your place?</span></h2>
+                <h2 class="display display--md">Ready to find<br>your place?</h2>
                 <a class="btn" href="<?= e(app_url('html/explore_page/all_property_page.php')) ?>">Browse properties <span class="btn__icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a>
             </div>
 
@@ -283,7 +283,7 @@ function auth_start(string $title, string $subtitle, ?int $step = null, string $
             <img src="<?= e(asset_url($image)) ?>" alt="" width="1920" height="1080" fetchpriority="high">
             <div class="auth__quote">
                 <span class="eyebrow">EthioHomes</span>
-                <p class="display display--md" style="margin-top: 14px;">Find the place<br>that feels <span class="accent">right.</span></p>
+                <p class="display display--md" style="margin-top: 14px;">Find the place<br>that feels right.</p>
             </div>
         </div>
         <div class="auth__panel">
