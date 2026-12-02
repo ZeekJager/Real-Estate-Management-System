@@ -29,7 +29,7 @@
         $_SESSION['user_phone'],
         $user_location,
         $_SESSION['user_national_id'],
-        $_SESSION['user_chapa_api_key'] ?? '',
+        ($_SESSION['user_chapa_api_key'] ?? '') !== '' ? $_SESSION['user_chapa_api_key'] : null,
     ]);
 
     // Clear the sign-up data (including the password hash) from the session.

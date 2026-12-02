@@ -1,0 +1,16 @@
+{
+  "name": "ethiohomes-frontend",
+  "private": true,
+  "description": "Front-end tests and lint for EthioHomes (the app itself needs no build step).",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0",
+    "vitest": "^3.2.7"
+  }
+}

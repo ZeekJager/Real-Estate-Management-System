@@ -52,7 +52,7 @@ The interface is a dark, architectural design with an emerald accent, bold displ
 - **Backend:** PHP 8.3 (mysqli prepared statements, sessions), PHPMailer via Composer (SMTP), Txtlocal (SMS), Chapa (payments)
 - **Database:** MySQL 8.4 / MariaDB (schema and demo data in [`database/`](database))
 - **Frontend:** server-rendered PHP templates, a single design-system stylesheet ([`css/theme.css`](css/theme.css)), vanilla JS ([`js/ui.js`](js/ui.js)), Chart.js, face-api.js, html5-qrcode, Font Awesome
-- **Tooling:** Docker Compose for local development, GitHub Actions CI (PHP lint + end-to-end smoke test), GitGuardian secret scanning
+- **Tooling:** Docker Compose, Composer, PHPUnit, Vitest, GitHub Actions CI (lint, unit/integration tests, end-to-end smoke test), GitGuardian secret scanning
 
 ## Architecture
 
@@ -129,11 +129,23 @@ Hardening that has been done on this codebase:
 ## Testing
 
 ```bash
+# PHP unit + integration tests (needs the database from docker compose)
+composer install
+DB_HOST=127.0.0.1 vendor/bin/phpunit      # or run inside the app container
+
+# Front-end tests for js/ui.js (Vitest + jsdom)
+npm ci && npm test
+
+# End-to-end smoke test against the running stack
 docker compose up -d --build --wait
 ./scripts/smoke-test.sh http://localhost:8000
 ```
 
-The smoke test requests every page as a visitor and as a member. It also checks that SQL injection, forged payments, skipped sign-up steps and editing someone else's listing are all rejected, and fails on any PHP fatal error. CI runs it on every pull request together with a PHP syntax check.
+- **PHPUnit** covers the helpers: escaping, prices, upload validation by real MIME type, CSRF tokens and payment references. Integration tests against MySQL cover password verification and the plaintext-to-hash upgrade, recording a purchase exactly once in one transaction, and the schema rules the handlers rely on.
+- **Vitest** covers the shared UI script: the mobile menu, scroll reveals, password toggle, gallery, voice search and file names.
+- **The smoke test** requests every page as a visitor and as a member. It checks that SQL injection, CSRF-less requests, forged payments, skipped sign-up steps and editing someone else's listing are all rejected, and fails on any PHP fatal error.
+
+CI runs all of these on every pull request (path-filtered), plus a PHP syntax check and GitGuardian secret scanning.
 
 ## Author
 

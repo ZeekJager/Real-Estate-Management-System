@@ -11,3 +11,6 @@ Thumbs.db
 
 # Composer dependencies (installed by `composer install` / the Docker build)
 vendor/
+node_modules/
+.phpunit.result.cache
+.phpunit.cache/

@@ -26,7 +26,8 @@
         $user_password = $_POST['user_password'] ?? '';
         $user_phone_number = $_POST['user_phone_number'];
         $user_address = $_POST['user_address'];
-        $user_chapa_api_key = $_POST['user_chapa_api_key'];
+        // NULL, not '', when empty: the column is UNIQUE and many members have no key.
+        $user_chapa_api_key = trim((string) ($_POST['user_chapa_api_key'] ?? '')) ?: null;
 
 
         $sql = "UPDATE user_table SET user_image = COALESCE(?, user_image), user_name =?, user_email =?, user_phone =?, user_address =?, user_chapa_api_key = ? WHERE user_id=?";
