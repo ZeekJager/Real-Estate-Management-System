@@ -1,3 +1,9 @@
+FROM composer:2 AS vendor
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader \
+        --ignore-platform-req=ext-mysqli
+
 FROM php:8.3-apache
 
 # PHP extensions the app needs
@@ -9,6 +15,7 @@ COPY docker/apache.conf /etc/apache2/conf-enabled/app.conf
 
 WORKDIR /var/www/html
 COPY --chown=www-data:www-data . .
+COPY --chown=www-data:www-data --from=vendor /app/vendor ./vendor
 
 # Render and similar hosts tell the container which port to listen on.
 ENV PORT=80

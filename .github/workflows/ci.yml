@@ -38,6 +38,7 @@ jobs:
               - 'database/**'
               - 'docker/**'
               - 'Dockerfile'
+              - 'composer.*'
               - 'docker-compose.yml'
               - 'scripts/**'
               - '.htaccess'

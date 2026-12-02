@@ -1,0 +1,15 @@
+{
+    "name": "zeekjager/ethiohomes",
+    "description": "EthioHomes real estate marketplace (PHP + MySQL)",
+    "type": "project",
+    "require": {
+        "php": ">=8.2",
+        "ext-mysqli": "*",
+        "ext-fileinfo": "*",
+        "ext-curl": "*",
+        "phpmailer/phpmailer": "^6.9"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
