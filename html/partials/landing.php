@@ -51,7 +51,7 @@ site_header('home', $user);
                 <h1 class="display display--xl hero__title" id="hero-title">
                     <span class="line"><span>Find your</span></span>
                     <span class="line"><span>place in</span></span>
-                    <span class="line"><span class="accent">Ethiopia.</span></span>
+                    <span class="line"><span>Ethiopia.</span></span>
                 </h1>
                 <p class="lead" data-reveal>Exceptional homes, thoughtful spaces and a better way to find, rent or sell the place that feels right.</p>
                 <div class="hero__actions" data-reveal style="--delay: .15s">

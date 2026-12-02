@@ -358,7 +358,7 @@ p a:not(.btn):not(.link-arrow):not(.icon-btn) {
 }
 
 .brand__name span {
-    color: var(--accent);
+    color: inherit;
 }
 
 .brand__tag {
