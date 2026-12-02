@@ -1,0 +1,43 @@
+# Render Blueprint: one free Docker web service.
+# The database is external (TiDB Cloud Serverless or Aiven MySQL, both free):
+# see docs/DEPLOY.md. Values marked sync: false are entered in the Render
+# dashboard when the Blueprint is created and are never stored in git.
+services:
+  - type: web
+    name: ethiohomes
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /html/index.php
+    autoDeploy: true
+    envVars:
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_NAME
+        value: ethiohomes_data_base
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_SSL
+        value: "true"
+      - key: APP_URL
+        sync: false
+      # Portfolio demo: simulated payments and on-screen sign-up codes.
+      # Set to "false" once Chapa, SMTP and SMS credentials are configured.
+      - key: APP_DEMO_MODE
+        value: "true"
+      - key: CHAPA_PUBLIC_KEY
+        sync: false
+      - key: CHAPA_SECRET_KEY
+        sync: false
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM_ADDRESS
+        sync: false
+      - key: CONTACT_INBOX
+        sync: false
