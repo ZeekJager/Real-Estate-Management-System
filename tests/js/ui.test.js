@@ -201,3 +201,56 @@ describe("file drop", () => {
         expect(label.textContent).toBe("Choose a photo");
     });
 });
+
+describe("video", () => {
+    /** Replaces jsdom's media methods with a small fake that tracks paused state. */
+    function fakeMedia(video) {
+        let paused = true;
+        Object.defineProperty(video, "paused", { get: () => paused, configurable: true });
+        video.play = () => { paused = false; video.dispatchEvent(new Event("play")); return Promise.resolve(); };
+        video.pause = () => { paused = true; video.dispatchEvent(new Event("pause")); };
+        return video;
+    }
+    function loadWithMedia(html, reduce) {
+        window.matchMedia = (query) => ({ matches: reduce && query.includes("reduced-motion") });
+        document.documentElement.className = "no-js";
+        document.body.innerHTML = html;
+        document.querySelectorAll("video").forEach(fakeMedia);
+        new Function(source)();
+    }
+    const hero = `
+        <video id="hero-video" data-autoplay></video>
+        <button data-video-toggle="#hero-video"><i class="fa-solid fa-pause"></i></button>`;
+
+    it("autoplays data-autoplay videos and labels the pause button", () => {
+        loadWithMedia(hero, false);
+        const video = document.querySelector("video");
+        const button = document.querySelector("button");
+        expect(video.paused).toBe(false);
+        expect(button.getAttribute("aria-label")).toBe("Pause background video");
+
+        button.click();
+        expect(video.paused).toBe(true);
+        expect(button.getAttribute("aria-label")).toBe("Play background video");
+        expect(button.querySelector("i").className).toBe("fa-solid fa-play");
+    });
+
+    it("leaves videos paused when reduced motion is requested", () => {
+        loadWithMedia(hero, true);
+        expect(document.querySelector("video").paused).toBe(true);
+        expect(document.querySelector("button").getAttribute("aria-label")).toBe("Play background video");
+    });
+
+    it("plays tour previews on hover and keyboard focus", () => {
+        loadWithMedia('<a href="#"><video data-preview></video><span>Tour</span></a>', false);
+        const card = document.querySelector("a");
+        const video = document.querySelector("video");
+
+        card.dispatchEvent(new FocusEvent("focusin"));
+        expect(video.paused).toBe(false);
+        card.dispatchEvent(new FocusEvent("focusout"));
+        expect(video.paused).toBe(true);
+        card.dispatchEvent(new MouseEvent("mouseenter"));
+        expect(video.paused).toBe(false);
+    });
+});

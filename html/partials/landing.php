@@ -39,10 +39,11 @@ site_header('home', $user);
 <main id="main">
     <section class="hero" aria-labelledby="hero-title">
         <div class="hero__media" aria-hidden="true">
-            <video autoplay muted loop playsinline preload="metadata" poster="<?= e(asset_url('house_with_blue_swimming_pool.webp')) ?>">
+            <video id="hero-video" data-autoplay muted loop playsinline preload="metadata" poster="<?= e(asset_url('house_with_blue_swimming_pool.webp')) ?>">
                 <source src="<?= e(asset_url('house_with_swimming_pool.mp4')) ?>" type="video/mp4">
             </video>
         </div>
+        <button class="icon-btn hero__video-toggle" type="button" data-video-toggle="#hero-video" aria-label="Pause background video"><i class="fa-solid fa-pause" aria-hidden="true"></i></button>
 
         <div class="container hero__content">
             <div>
