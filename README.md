@@ -108,11 +108,16 @@ All settings are environment variables (optionally in `.env`); see [`.env.exampl
 | Variable | Purpose |
 |---|---|
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | MySQL connection |
+| `DB_SSL`, `DB_SSL_CA`, `DB_SSL_CA_PEM`, `DB_SSL_VERIFY` | TLS to hosted databases |
 | `MAIL_*`, `CONTACT_INBOX` | SMTP for verification emails and the contact form |
 | `TXTLOCAL_*` | SMS verification codes |
 | `CHAPA_PUBLIC_KEY`, `CHAPA_SECRET_KEY` | Checkout and server-side payment verification |
 | `APP_URL` | Public base URL for payment callbacks |
 | `APP_DEMO_MODE` | Simulated payments and on-screen codes for local demos; never enable in production |
+
+## Deploy
+
+The app deploys for free on **Render** (Docker web service from [`render.yaml`](render.yaml)) with **TiDB Cloud Serverless** or **Aiven** as the MySQL database over TLS. Step-by-step guide, environment variables and free-tier caveats are in [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Security
 
