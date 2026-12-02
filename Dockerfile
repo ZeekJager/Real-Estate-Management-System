@@ -8,7 +8,7 @@ FROM php:8.3-apache
 
 # PHP extensions the app needs
 RUN docker-php-ext-install mysqli pdo_mysql \
-    && a2enmod rewrite headers
+    && a2enmod rewrite headers expires
 
 COPY docker/php.ini /usr/local/etc/php/conf.d/app.ini
 COPY docker/apache.conf /etc/apache2/conf-enabled/app.conf

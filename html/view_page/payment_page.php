@@ -26,7 +26,7 @@ function payment_summary(array $house): void
     $house_id = (int) ($_GET['house_id'] ?? $_SESSION['house_id'] ?? 0);
     $house = mysqli_fetch_assoc(mysqli_execute_query($connection, 'SELECT * FROM house_table WHERE house_id = ?', [$house_id]));
 
-    auth_start('Checkout', 'Confirm your details. You will pay securely on Chapa.', null, 'house_with_car.jpg', 'Secure payment');
+    auth_start('Checkout', 'Confirm your details. You will pay securely on Chapa.', null, 'house_with_car.webp', 'Secure payment');
 
     if (!$house) {
         alert('error', 'This home is no longer available.');

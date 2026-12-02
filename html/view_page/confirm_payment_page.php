@@ -48,7 +48,7 @@ function payment_summary(array $house): void
     $public_key = chapa_public_key();
     $return_url = absolute_url('html/view_page/successfull_payment_page.php?tx_ref=' . $tx_ref);
 
-    auth_start('Review and pay', 'Check the details below, then continue to Chapa to pay.', null, 'house_with_car.jpg', 'Secure payment');
+    auth_start('Review and pay', 'Check the details below, then continue to Chapa to pay.', null, 'house_with_car.webp', 'Secure payment');
     payment_summary($house);
 ?>
                 <dl class="stack" style="margin-bottom: 22px; font-size: .92rem;">

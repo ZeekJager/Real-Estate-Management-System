@@ -35,7 +35,7 @@
         }
     }
 
-    auth_start($ok ? 'Payment complete' : 'Payment not confirmed', $ok ? 'Congratulations on your new place!' : 'Nothing was recorded.', null, 'woman_spreading_her_arm.jpg', 'Checkout');
+    auth_start($ok ? 'Payment complete' : 'Payment not confirmed', $ok ? 'Congratulations on your new place!' : 'Nothing was recorded.', null, 'woman_spreading_her_arm.webp', 'Checkout');
     if ($ok) {
 ?>
                 <div class="alert alert--success" role="status" style="margin-bottom: 20px;"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>

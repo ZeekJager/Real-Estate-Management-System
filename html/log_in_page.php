@@ -3,7 +3,7 @@
     session_start();
     require_once __DIR__ . '/../php/lib/view.php';
 
-    auth_start('Welcome back', 'Log in to save homes, chat with owners and manage your listings.', null, 'house_with_blue_swimming_pool.jpg', 'Member login');
+    auth_start('Welcome back', 'Log in to save homes, chat with owners and manage your listings.', null, 'house_with_blue_swimming_pool.webp', 'Member login');
     alerts_from_query([
         'account_created' => ['success', 'Account created. You can log in now.'],
         'invalid_inputs'  => ['error', 'Invalid user name or password.'],

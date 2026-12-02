@@ -3,7 +3,7 @@
     session_start();
     require_once __DIR__ . '/../../php/lib/view.php';
 
-    auth_start('Choose your login', 'Pick a user name and a password of at least 8 characters.', 2, 'house_with_orange_lights.jpeg');
+    auth_start('Choose your login', 'Pick a user name and a password of at least 8 characters.', 2, 'house_with_orange_lights.webp');
     alerts_from_query([
         'user_name_already_exists'  => ['error', 'That user name is taken. Try another.'],
         'password_length_too_short' => ['error', 'Your password needs at least 8 characters.'],

@@ -98,7 +98,7 @@
         <div class="detail">
             <div>
                 <div class="gallery" data-gallery data-reveal="zoom">
-                    <img src="<?= e(upload_url($images[0])) ?>" alt="<?= e($house['house_name']) ?>" data-gallery-image width="1200" height="675">
+                    <img src="<?= e(upload_url($images[0])) ?>" alt="<?= e($house['house_name']) ?>" data-gallery-image width="1200" height="675" fetchpriority="high">
                     <div class="listing-card__chips" style="top: 18px; left: 18px; right: 18px;">
                         <span class="chip chip--accent"><?= $for_sale ? 'For sale' : 'For rent' ?></span>
                         <?php if (count($images) > 1): ?>
