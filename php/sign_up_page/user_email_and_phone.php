@@ -6,6 +6,7 @@
 
     include ("../connection.php");
     session_start();
+    verify_csrf();
 
     $back = "../../html/sign_up_page/user_email_and_phone.php";
 

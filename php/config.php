@@ -35,6 +35,22 @@ if (!function_exists('env')) {
     load_env_file(dirname(__DIR__) . '/.env');
 }
 
+// Session cookies: HttpOnly, SameSite=Lax, Secure on HTTPS, strict mode.
+if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+    $https = ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path'     => '/',
+        'secure'   => $https,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+}
+
+require_once __DIR__ . '/lib/csrf.php';
+
 if (!function_exists('app_url')) {
     /**
      * Absolute URL path for a file inside the app, e.g. app_url('html/log_in_page.php').

@@ -31,6 +31,8 @@ function payment_summary(array $house): void
         exit;
     }
 
+    verify_csrf();
+
     // The amount always comes from the database, never from the browser.
     $tx_ref = new_tx_ref();
     $_SESSION['pending_payment'] = [

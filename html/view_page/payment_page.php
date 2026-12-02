@@ -36,7 +36,7 @@ function payment_summary(array $house): void
     } else {
         payment_summary($house);
 ?>
-                <form class="form-grid" action="confirm_payment_page.php?house_id=<?= (int) $house['house_id'] ?>" method="post">
+                <form class="form-grid" action="confirm_payment_page.php?house_id=<?= (int) $house['house_id'] ?>" method="post"><?= csrf_field() ?>
                     <div class="form-grid form-grid--2">
                         <div class="field"><label for="first_name">First name</label><input id="first_name" type="text" name="first_name" value="<?= e($user['first_name']) ?>" autocomplete="given-name" required></div>
                         <div class="field"><label for="last_name">Last name</label><input id="last_name" type="text" name="last_name" value="<?= e($user['last_name']) ?>" autocomplete="family-name" required></div>

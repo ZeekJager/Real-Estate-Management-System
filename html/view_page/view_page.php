@@ -156,7 +156,7 @@
                     <?php endif; ?>
 
                     <?php if ($user): ?>
-                        <form class="row" style="margin-top: 18px; flex-wrap: nowrap;" action="<?= e(app_url('php/view_page/review_recording.php?house_id=' . $house_id)) ?>" method="post">
+                        <form class="row" style="margin-top: 18px; flex-wrap: nowrap;" action="<?= e(app_url('php/view_page/review_recording.php?house_id=' . $house_id)) ?>" method="post"><?= csrf_field() ?>
                             <label class="sr-only" for="house_review">Write a review</label>
                             <input class="input" id="house_review" type="text" name="house_review" maxlength="1000" placeholder="Write a review…" required>
                             <button class="btn btn--plain" type="submit" name="submit">Post</button>
@@ -199,7 +199,7 @@
                         <?php if ($already_rated): ?>
                             <p class="muted"><i class="fa-solid fa-circle-check accent" aria-hidden="true"></i> Thanks, you've rated this home.</p>
                         <?php else: ?>
-                            <form class="row row--between" action="<?= e(app_url('php/view_page/rating_recording.php?house_id=' . $house_id)) ?>" method="post">
+                            <form class="row row--between" action="<?= e(app_url('php/view_page/rating_recording.php?house_id=' . $house_id)) ?>" method="post"><?= csrf_field() ?>
                                 <fieldset class="rating-input" style="border: 0;">
                                     <legend class="sr-only">Your rating</legend>
                                     <?php for ($i = 5; $i >= 1; $i--): ?>

@@ -23,7 +23,7 @@
                     'message_sent'     => ['success', 'Thanks! Your message is on its way. We will reply by email.'],
                     'message_not_sent' => ['error', 'Your message could not be sent. Please try again later.'],
                 ]); ?>
-                <form class="form-grid" action="../php/contact_page/contact_page.php" method="post" style="margin-top: 8px;">
+                <form class="form-grid" action="../php/contact_page/contact_page.php" method="post" style="margin-top: 8px;"><?= csrf_field() ?>
                     <div class="form-grid form-grid--2">
                         <div class="field">
                             <label for="contact_name">Your name</label>

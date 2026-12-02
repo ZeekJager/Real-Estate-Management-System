@@ -10,7 +10,7 @@
                     <canvas id="overlay" style="position: absolute; inset: 0; width: 100%; height: 100%;"></canvas>
                 </div>
                 <p class="muted" id="face_status" style="margin-top: 14px;" aria-live="polite">Loading face detection…</p>
-                <a class="btn" id="button" href="../../php/sign_up_page/user_recording.php" hidden style="margin-top: 18px;">Create my account <span class="btn__icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a>
+                <form method="post" action="../../php/sign_up_page/user_recording.php"><?= csrf_field() ?><button class="btn" id="button" type="submit" hidden style="margin-top: 18px;">Create my account <span class="btn__icon"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></button></form>
 
                 <script src="face-api.min.js"></script>
                 <script>

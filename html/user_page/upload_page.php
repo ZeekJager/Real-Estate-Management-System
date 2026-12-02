@@ -14,7 +14,7 @@
                     'house_uploaded' => ['success', 'Your home is listed!'],
                     'upload_failed'  => ['error', 'Upload failed: choose a JPG, PNG, WebP or GIF image up to 5 MB.'],
                 ]); ?>
-                <form class="panel form-grid" style="margin-top: 16px;" action="../../php/user_page/upload_house.php" method="post" enctype="multipart/form-data" data-reveal>
+                <form class="panel form-grid" style="margin-top: 16px;" action="../../php/user_page/upload_house.php" method="post" enctype="multipart/form-data" data-reveal><?= csrf_field() ?>
                     <label class="file-drop">
                         <i class="fa-solid fa-image" aria-hidden="true"></i>
                         <strong>Cover photo</strong>

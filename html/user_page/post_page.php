@@ -36,7 +36,7 @@
                     <?php endif; ?>
                 </div>
 
-                <form class="panel form-grid sticky" action="../../php/user_page/upload_video.php" method="post" enctype="multipart/form-data" data-reveal="right">
+                <form class="panel form-grid sticky" action="../../php/user_page/upload_video.php" method="post" enctype="multipart/form-data" data-reveal="right"><?= csrf_field() ?>
                     <h2>Upload a video</h2>
                     <label class="file-drop">
                         <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>

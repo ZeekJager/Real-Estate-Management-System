@@ -10,6 +10,7 @@
     $updated = false;
 
     if (isset($_POST['update'])) {
+        verify_csrf();
         $sql_1 = "UPDATE house_table SET house_name = ?, house_price = ?, house_location = ?, house_bedroom = ?, house_bathroom = ?, house_area = ? WHERE buy_or_sale = '1' AND house_id = ? AND user_id = ?";
         $updated = (bool) mysqli_execute_query($connection, $sql_1, [
             $_POST['house_name'] ?? '',
@@ -36,7 +37,7 @@
 ?>
             <div style="max-width: 760px;">
                 <?php if ($updated) { alert('success', 'Listing updated.'); } ?>
-                <form class="panel form-grid" style="margin-top: 16px;" action="" method="post" data-reveal>
+                <form class="panel form-grid" style="margin-top: 16px;" action="" method="post" data-reveal><?= csrf_field() ?>
                     <div class="row" style="flex-wrap: nowrap; gap: 16px;">
                         <img class="thumb" src="<?= e(upload_url($house['house_image'])) ?>" alt="" width="96" height="72" style="width: 96px; height: 72px;">
                         <a class="link-arrow" href="<?= e(app_url('html/view_page/view_page.php?house_id=' . $house_id)) ?>">View public page <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>

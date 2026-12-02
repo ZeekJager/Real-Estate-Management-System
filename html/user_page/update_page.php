@@ -14,7 +14,7 @@
                     'upload_failed'             => ['error', 'Upload failed: choose a JPG, PNG, WebP or GIF image up to 5 MB.'],
                     'password_length_too_short' => ['error', 'Your new password needs at least 8 characters.'],
                 ]); ?>
-                <form class="panel form-grid" style="margin-top: 16px;" action="../../php/user_page/update_account.php" method="post" enctype="multipart/form-data" data-reveal>
+                <form class="panel form-grid" style="margin-top: 16px;" action="../../php/user_page/update_account.php" method="post" enctype="multipart/form-data" data-reveal><?= csrf_field() ?>
                     <div class="row" style="gap: 20px; flex-wrap: nowrap;">
                         <img src="<?= e(upload_url($user['user_image'], 'user_profile_icon.png')) ?>" alt="Current profile photo" width="96" height="96" style="width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent);">
                         <label class="file-drop" style="flex: 1;">

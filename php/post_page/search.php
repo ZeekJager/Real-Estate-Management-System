@@ -25,7 +25,7 @@
         <div class="container">
             <span class="eyebrow">Video tours</span>
             <h1 class="display display--md" style="margin-top: 14px;"><?= $search_input === '' ? 'All tours' : 'Results for “' . e($search_input) . '”' ?></h1>
-            <form class="row" style="margin-top: 24px; max-width: 520px; flex-wrap: nowrap;" method="post" role="search">
+            <form class="row" style="margin-top: 24px; max-width: 520px; flex-wrap: nowrap;" method="post" role="search"><?= csrf_field() ?>
                 <label class="sr-only" for="search_input">Search video tours</label>
                 <input class="input" id="search_input" type="search" name="search_input" value="<?= e($search_input) ?>" placeholder="Search video tours">
                 <button class="btn btn--plain" type="submit" name="search_button">Search</button>

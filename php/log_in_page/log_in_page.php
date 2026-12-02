@@ -2,6 +2,7 @@
     include ("../connection.php");
     require_once __DIR__ . '/../lib/auth.php';
     session_start();
+    verify_csrf();
 
 
     if(isset($_POST['log_in'])){

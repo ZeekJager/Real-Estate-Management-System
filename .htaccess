@@ -9,3 +9,11 @@ DirectoryIndex index.php
     Require all denied
 </FilesMatch>
 RedirectMatch 404 ^/(database|docker|tests|vendor|node_modules)(/|$)
+
+# Security headers (defence in depth against clickjacking, MIME sniffing and leaky referrers).
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(self), microphone=(self), geolocation=()"
+</IfModule>

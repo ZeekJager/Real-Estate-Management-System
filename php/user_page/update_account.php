@@ -1,6 +1,7 @@
 <?php
     include ("../connection.php");
     session_start();
+    verify_csrf();
     require_once __DIR__ . '/../lib/auth.php';
     require_login();
     require_once __DIR__ . '/../lib/uploads.php';

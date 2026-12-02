@@ -13,7 +13,7 @@
         'too_many_attempts'                       => ['error', 'Too many wrong codes. We\'ll send you new ones.'],
     ]);
 ?>
-                <form class="form-grid" action="../../php/sign_up_page/user_email_and_phone.php" method="post">
+                <form class="form-grid" action="../../php/sign_up_page/user_email_and_phone.php" method="post"><?= csrf_field() ?>
                     <div class="field">
                         <label for="user_email">Email</label>
                         <input id="user_email" type="email" name="user_email" autocomplete="email" required autofocus>

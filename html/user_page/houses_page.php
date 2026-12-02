@@ -56,7 +56,7 @@
                                     <td>
                                         <div class="row" style="justify-content: flex-end; flex-wrap: nowrap;">
                                             <a class="icon-btn" href="<?= e(app_url('php/user_page/update_' . $kind . '_house.php?house_id=' . (int) $house['house_id'])) ?>" aria-label="Edit <?= e($house['house_name']) ?>"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
-                                            <a class="icon-btn" href="<?= e(app_url('php/user_page/delete_' . $kind . '_house.php?house_id=' . (int) $house['house_id'])) ?>" aria-label="Delete <?= e($house['house_name']) ?>" onclick="return confirm('Delete this listing? This cannot be undone.');"><i class="fa-solid fa-trash" aria-hidden="true"></i></a>
+                                            <form method="post" action="<?= e(app_url('php/user_page/delete_' . $kind . '_house.php?house_id=' . (int) $house['house_id'])) ?>" onsubmit="return confirm('Delete this listing? This cannot be undone.');"><?= csrf_field() ?><button class="icon-btn" type="submit" aria-label="Delete <?= e($house['house_name']) ?>"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></form>
                                         </div>
                                     </td>
                                 </tr>

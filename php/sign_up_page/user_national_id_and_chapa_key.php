@@ -1,6 +1,7 @@
 <?php
     include ("../connection.php");
     session_start();
+    verify_csrf();
 
     if(($_SESSION['signup_verified'] ?? false) !== true){
         header("Location: ../../html/sign_up_page/user_email_and_phone.php");

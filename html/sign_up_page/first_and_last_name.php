@@ -6,7 +6,7 @@
     auth_start('Create your account', 'Start with your name as it appears on your national ID.', 1, 'house_with_orange_lights.jpeg');
 
 ?>
-                <form class="form-grid" action="../../php/sign_up_page/first_and_last_name.php" method="post">
+                <form class="form-grid" action="../../php/sign_up_page/first_and_last_name.php" method="post"><?= csrf_field() ?>
                     <div class="form-grid form-grid--2">
                     <div class="field">
                         <label for="first_name">First name</label>

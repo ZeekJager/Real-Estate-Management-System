@@ -73,7 +73,7 @@
                         <?php if ($already_reported): ?>
                             <p class="muted" style="margin-top: 14px;">You have already reported this member. Thanks for keeping EthioHomes safe.</p>
                         <?php else: ?>
-                            <form class="form-grid" style="margin-top: 14px;" action="<?= e(app_url('php/view_page/report_recording.php?to_user_id=' . (int) $profile['user_id'])) ?>" method="post">
+                            <form class="form-grid" style="margin-top: 14px;" action="<?= e(app_url('php/view_page/report_recording.php?to_user_id=' . (int) $profile['user_id'])) ?>" method="post"><?= csrf_field() ?>
                                 <div class="field"><label for="report_reason">Reason</label><textarea id="report_reason" name="report_reason" maxlength="1000" required></textarea></div>
                                 <button class="btn btn--danger btn--plain" type="submit" name="report" style="justify-self: start;">Send report</button>
                             </form>

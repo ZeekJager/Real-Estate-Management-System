@@ -8,7 +8,7 @@
         'user_national_id_already_exists' => ['error', 'An account with that national ID already exists.'],
     ]);
 ?>
-                <form class="form-grid" action="../../php/sign_up_page/user_national_id_and_chapa_key.php" method="post">
+                <form class="form-grid" action="../../php/sign_up_page/user_national_id_and_chapa_key.php" method="post"><?= csrf_field() ?>
                     <div class="field">
                         <label for="user_national_id">National ID number</label>
                         <input id="user_national_id" type="text" name="user_national_id" inputmode="numeric" pattern="[0-9]{6,20}" required autofocus>
