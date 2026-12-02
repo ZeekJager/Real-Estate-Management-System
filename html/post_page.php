@@ -51,6 +51,7 @@
     site_header('posts', $user, true);
 ?>
 <main id="main" class="container">
+    <h1 class="sr-only">Video tours</h1>
     <?php if ($post): ?>
         <div class="feed">
             <div class="reel" data-reveal="zoom">

@@ -49,6 +49,13 @@ final class ViewHelpersTest extends TestCase
         $this->assertSame('/z_databse_assets/no_image.jpg', upload_url('..\\secret.txt'));
     }
 
+    public function testVersionedUrlAddsTheFileModificationTime(): void
+    {
+        $expected = '/css/theme.css?v=' . filemtime(dirname(__DIR__, 2) . '/css/theme.css');
+        $this->assertSame($expected, versioned_url('css/theme.css'));
+        $this->assertSame('/css/missing.css?v=0', versioned_url('css/missing.css'));
+    }
+
     public function testAppUrlIsRootRelative(): void
     {
         $this->assertSame('/html/index.php', app_url('html/index.php'));

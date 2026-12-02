@@ -46,11 +46,14 @@
                 </form>
             </div>
 
-            <aside class="stack" data-stagger>
+            <div class="stack">
+                <h2 class="sr-only">Contact details</h2>
+                <div class="stack" data-stagger>
                 <div class="feature"><i class="fa-solid fa-envelope" aria-hidden="true"></i><h3>Email</h3><p>ethiohomes5@gmail.com</p></div>
                 <div class="feature"><i class="fa-solid fa-phone" aria-hidden="true"></i><h3>Phone</h3><p>+251 516 7823</p></div>
                 <div class="feature"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><h3>Office</h3><p>4 Kilo, Addis Ababa, Ethiopia</p></div>
-            </aside>
+                </div>
+            </div>
         </div>
     </section>
 </main>
