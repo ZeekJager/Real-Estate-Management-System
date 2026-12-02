@@ -3,30 +3,25 @@
     session_start();
     verify_csrf();
     require_once __DIR__ . '/../lib/auth.php';
-    require_login();
-    
+    $from_user_id = require_login();
 
-    if(isset($_POST['rate'])){
-        $from_user_id = $_SESSION['user_id'];
-        $house_id = $_GET['house_id'];
-        $rating = $_POST['rating'];
+    $house_id = (int) ($_GET['house_id'] ?? 0);
+    $rating = (int) ($_POST['rating'] ?? 0);
+    $back = "../../html/view_page/view_page.php?house_id=$house_id";
 
-        $sql = "SELECT * FROM house_table WHERE house_id=?";
-        $house_table = mysqli_execute_query($connection, $sql, [$house_id]);
-        $row = mysqli_fetch_assoc($house_table);
+    $house = mysqli_fetch_assoc(mysqli_execute_query($connection, "SELECT user_id FROM house_table WHERE house_id = ?", [$house_id]));
 
-        $pre_rating = $row['house_rating'];
-        $final_rating = ($rating + $pre_rating) / 2;
-        $final_rating_rounded = round($final_rating, 1);
-        
-        $sql_1 = "INSERT INTO house_rating_table (from_user_id, house_id) VALUES (?, ?)";
-        $insert_rating_to_table = mysqli_execute_query($connection, $sql_1, [$from_user_id, $house_id]);
+    // Valid 1-5 ratings only, never on your own listing.
+    if(isset($_POST['rate']) && $house && $rating >= 1 && $rating <= 5 && (int) $house['user_id'] !== $from_user_id){
+        // One rating per member per house (UNIQUE key); the score is the true average of all ratings.
+        $sql_1 = "INSERT IGNORE INTO house_rating_table (from_user_id, house_id, rating) VALUES (?, ?, ?)";
+        mysqli_execute_query($connection, $sql_1, [$from_user_id, $house_id, $rating]);
 
-        $sql_2 = "UPDATE house_table SET  house_rating =? WHERE house_id=?";
-        $updated_rating = mysqli_execute_query($connection, $sql_2, [$final_rating_rounded, $house_id]);
-                
-        if($insert_rating_to_table == true && $updated_rating == true){
-            header("Location: ../../html/view_page/view_page.php?house_id=$house_id");
-        }
+        $sql_2 = "UPDATE house_table
+                     SET house_rating = (SELECT ROUND(AVG(rating), 1) FROM house_rating_table WHERE house_id = ? AND rating > 0)
+                   WHERE house_id = ?";
+        mysqli_execute_query($connection, $sql_2, [$house_id, $house_id]);
     }
+
+    header("Location: $back");
 ?>

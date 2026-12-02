@@ -3,34 +3,24 @@
     session_start();
     verify_csrf();
     require_once __DIR__ . '/../lib/auth.php';
-    require_login();
+    $from_user_id = require_login();
 
-
-    $from_user_id = $_SESSION['user_id'];
-
-    if(isset($_GET['to_user_id']) && isset($_SESSION['post_id'])){
-        $to_user_id = $_GET['to_user_id'];
-        $post_id = $_SESSION['post_id'];
+    // The post being viewed, and its owner, come from the database, not the request.
+    $post_id = (int) ($_SESSION['post_id'] ?? 0);
+    $post = mysqli_fetch_assoc(mysqli_execute_query($connection, "SELECT post_id, user_id FROM post_table WHERE post_id = ?", [$post_id]));
+    if(!$post){
+        header("Location: ../../html/post_page.php");
+        exit;
     }
 
-
-    if(isset($_POST['send'])){
-        $comment = $_POST['comment'];
-
+    $comment = trim((string) ($_POST['comment'] ?? ''));
+    if(isset($_POST['send']) && $comment !== ''){
         $sql = "INSERT INTO post_comment_table (post_id, from_user_id, comment, to_user_id) VALUES (?, ?, ?, ?)";
-        $insert_comment_to_table = mysqli_execute_query($connection, $sql, [$post_id, $from_user_id, $comment, $to_user_id]);
+        mysqli_execute_query($connection, $sql, [$post_id, $from_user_id, mb_substr($comment, 0, 1000), $post['user_id']]);
 
-        $sql_2 = "SELECT * FROM post_table WHERE post_id=?";
-        $post_table = mysqli_execute_query($connection, $sql_2, [$post_id]);
-        $row = mysqli_fetch_assoc($post_table);
-
-        $number_of_comments = $row['number_of_comments'] + 1;
-
-        $sql_3 = "UPDATE post_table SET number_of_comments =? WHERE post_id=?";
-        $update_comment_number = mysqli_execute_query($connection, $sql_3, [$number_of_comments, $post_id]);
-
-        if($insert_comment_to_table == true && $update_comment_number == true){
-            header("Location: ../../html/post_page.php");
-        }
+        $sql_count = "UPDATE post_table SET number_of_comments = (SELECT COUNT(*) FROM post_comment_table WHERE post_id = ?) WHERE post_id = ?";
+        mysqli_execute_query($connection, $sql_count, [$post_id, $post_id]);
     }
+
+    header("Location: ../../html/post_page.php?post_id=$post_id#comments");
 ?>
