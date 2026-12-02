@@ -9,7 +9,7 @@ function video_grid(array $videos, string $empty): void
     echo '<div class="video-grid" data-stagger>';
     foreach ($videos as $video) {
         echo '<a href="' . e(app_url('html/post_page.php?post_id=' . (int) $video['post_id'])) . '">'
-           . '<video muted loop playsinline preload="metadata" onmouseenter="this.play()" onmouseleave="this.pause()"><source src="' . e(upload_url($video['video'])) . '"></video>'
+           . '<video data-preview muted loop playsinline preload="metadata" aria-hidden="true"><source src="' . e(upload_url($video['video'])) . '"></video>'
            . '<span>' . e($video['video_title']) . (isset($video['user_name']) ? '<br><small class="muted">@' . e($video['user_name']) . '</small>' : '') . '</span>'
            . '</a>';
     }

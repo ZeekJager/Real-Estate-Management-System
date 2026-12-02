@@ -140,6 +140,47 @@
         sources.slice(1).forEach((src) => { const preload = new Image(); preload.src = src; });
     });
 
+    // Videos that play by themselves (<video data-autoplay>) start only when the visitor
+    // has not asked for reduced motion; otherwise they stay on their poster frame.
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const tryPlay = (video) => {
+        const playing = video.play();
+        if (playing && playing.catch) playing.catch(() => {});
+    };
+    document.querySelectorAll("video[data-autoplay]").forEach((video) => {
+        if (!reduceMotion) tryPlay(video);
+    });
+
+    // Play / pause buttons for background video: <button data-video-toggle="#id">.
+    document.querySelectorAll("[data-video-toggle]").forEach((button) => {
+        const video = document.querySelector(button.dataset.videoToggle);
+        if (!video) return;
+        const icon = button.querySelector("i");
+        const sync = () => {
+            const paused = video.paused;
+            button.setAttribute("aria-label", paused ? "Play background video" : "Pause background video");
+            if (icon) icon.className = paused ? "fa-solid fa-play" : "fa-solid fa-pause";
+        };
+        button.addEventListener("click", () => {
+            if (video.paused) tryPlay(video);
+            else video.pause();
+        });
+        video.addEventListener("play", sync);
+        video.addEventListener("pause", sync);
+        sync();
+    });
+
+    // Preview clips in tour cards play while the card is hovered or has keyboard focus.
+    document.querySelectorAll("video[data-preview]").forEach((video) => {
+        const card = video.closest("a, [data-preview-card]") || video;
+        const start = () => { if (!reduceMotion) tryPlay(video); };
+        const stop = () => video.pause();
+        card.addEventListener("mouseenter", start);
+        card.addEventListener("mouseleave", stop);
+        card.addEventListener("focusin", start);
+        card.addEventListener("focusout", stop);
+    });
+
     // Show the chosen file name inside .file-drop zones.
     document.querySelectorAll(".file-drop input[type=file]").forEach((input) => {
         const label = input.closest(".file-drop").querySelector("[data-file-name]");

@@ -55,7 +55,7 @@
     <?php if ($post): ?>
         <div class="feed">
             <div class="reel" data-reveal="zoom">
-                <video autoplay muted loop playsinline controls preload="metadata" aria-label="<?= e($post['video_title']) ?>">
+                <video data-autoplay muted loop playsinline controls preload="metadata" aria-label="<?= e($post['video_title']) ?>">
                     <source src="<?= e(upload_url($post['video'])) ?>">
                 </video>
                 <div class="reel__info">
