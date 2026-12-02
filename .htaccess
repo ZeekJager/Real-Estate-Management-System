@@ -18,15 +18,15 @@ RedirectMatch 404 ^/(database|docker|tests|vendor|node_modules)(/|$)
     Header always set Permissions-Policy "camera=(self), microphone=(self), geolocation=()"
 </IfModule>
 
-# Browser caching for static files. Images and video rarely change; CSS/JS
-# keep their names between releases, so they get a shorter lifetime.
+# Browser caching for static files. CSS/JS URLs carry ?v=<mtime>
+# (versioned_url), so a changed file is fetched again immediately.
 <IfModule mod_expires.c>
     ExpiresActive On
     ExpiresByType image/webp "access plus 30 days"
     ExpiresByType image/jpeg "access plus 30 days"
     ExpiresByType image/png "access plus 30 days"
     ExpiresByType video/mp4 "access plus 30 days"
-    ExpiresByType text/css "access plus 1 day"
-    ExpiresByType application/javascript "access plus 1 day"
-    ExpiresByType text/javascript "access plus 1 day"
+    ExpiresByType text/css "access plus 30 days"
+    ExpiresByType application/javascript "access plus 30 days"
+    ExpiresByType text/javascript "access plus 30 days"
 </IfModule>

@@ -139,7 +139,7 @@ site_header('home', $user);
     <div class="marquee" aria-hidden="true">
         <div class="marquee__track">
             <?php for ($i = 0; $i < 2; $i++): ?>
-                <span>Addis Ababa</span><span>Bole</span><span>Ayat</span><span>Summit</span><span>Megenagna</span><span>Kera</span><span>Merkato</span><span>CMC</span>
+                <span data-word="Addis Ababa"></span><span data-word="Bole"></span><span data-word="Ayat"></span><span data-word="Summit"></span><span data-word="Megenagna"></span><span data-word="Kera"></span><span data-word="Merkato"></span><span data-word="CMC"></span>
             <?php endfor; ?>
         </div>
     </div>

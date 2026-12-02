@@ -18,6 +18,17 @@ function upload_url(?string $file, string $fallback = 'no_image.jpg'): string
     return app_url('z_databse_assets/' . rawurlencode($file));
 }
 
+/**
+ * URL of a CSS/JS file with its modification time appended, so browsers can
+ * cache it for a long time yet fetch the new version right after a deploy.
+ */
+function versioned_url(string $path): string
+{
+    $file = dirname(__DIR__, 2) . '/' . ltrim($path, '/');
+    $version = is_file($file) ? (string) filemtime($file) : '0';
+    return app_url($path) . '?v=' . $version;
+}
+
 /** URL of a file under assets/. */
 function asset_url(string $path): string
 {
@@ -47,7 +58,7 @@ function page_head(string $title, string $body_class = ''): void
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer">
-    <link rel="stylesheet" href="<?= e(app_url('css/theme.css')) ?>">
+    <link rel="stylesheet" href="<?= e(versioned_url('css/theme.css')) ?>">
     <link rel="icon" href="<?= e(asset_url('logo.png')) ?>">
 </head>
 <body class="<?= e(trim('page-enter ' . $body_class)) ?>">
@@ -59,7 +70,7 @@ function page_head(string $title, string $body_class = ''): void
 function page_end(): void
 {
     ?>
-    <script src="<?= e(app_url('js/ui.js')) ?>" defer></script>
+    <script src="<?= e(versioned_url('js/ui.js')) ?>" defer></script>
 </body>
 </html>
     <?php

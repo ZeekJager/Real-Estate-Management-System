@@ -37,6 +37,7 @@
     site_header('', $user, true);
 ?>
 <main id="main" class="container">
+    <h1 class="sr-only">Messages</h1>
     <div class="chat" data-reveal="zoom">
         <nav class="chat__list" aria-label="Conversations">
             <div class="chat__head"><strong>Messages</strong></div>

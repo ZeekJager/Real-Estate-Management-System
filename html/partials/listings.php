@@ -129,6 +129,7 @@ site_header($listing['nav'], $user, true);
                 </p>
             </div>
 
+            <h2 class="sr-only">Results</h2>
             <div class="listing-grid" data-stagger>
                 <?php if ($houses): ?>
                     <?php foreach ($houses as $house) {

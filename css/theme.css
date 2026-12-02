@@ -15,7 +15,7 @@
     --line-strong: rgba(255, 255, 255, 0.16);
     --text: #eef2f6;
     --muted: #9aa8b8;
-    --faint: #6b7a8c;
+    --faint: #8d9bad;
     --accent: #2fd29a;
     --accent-strong: #12b886;
     --accent-ink: #03150e;
@@ -169,6 +169,12 @@ textarea {
 }
 
 .muted { color: var(--muted); }
+
+p a:not(.btn):not(.link-arrow):not(.icon-btn) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
 .accent { color: var(--accent); }
 
 /* ---------- buttons ---------- */
@@ -454,7 +460,8 @@ body.nav-open .menu-toggle i::before {
         background: var(--bg-soft);
         border-left: 1px solid var(--line);
         transform: translateX(100%);
-        transition: transform 0.5s var(--ease);
+        visibility: hidden;
+        transition: transform 0.5s var(--ease), visibility 0s linear 0.5s;
     }
 
     .nav__link {
@@ -474,6 +481,8 @@ body.nav-open .menu-toggle i::before {
 
     body.nav-open .nav {
         transform: none;
+        visibility: visible;
+        transition: transform 0.5s var(--ease), visibility 0s;
     }
 
     body.nav-open {
@@ -1742,11 +1751,14 @@ button.sidebar__link {
         z-index: 60;
         width: 264px;
         transform: translateX(-100%);
-        transition: transform 0.5s var(--ease);
+        visibility: hidden;
+        transition: transform 0.5s var(--ease), visibility 0s linear 0.5s;
     }
 
     body.nav-open .sidebar {
         transform: none;
+        visibility: visible;
+        transition: transform 0.5s var(--ease), visibility 0s;
     }
 
     .app__main {
@@ -2116,6 +2128,10 @@ button.sidebar__link {
     display: inline-flex;
     gap: 48px;
     animation: marquee 32s linear infinite;
+}
+
+.marquee__track span::before {
+    content: attr(data-word);
 }
 
 .marquee__track span {
