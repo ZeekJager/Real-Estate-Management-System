@@ -30,6 +30,7 @@ jobs:
               - '**/*.php'
               - 'composer.*'
               - 'phpunit.xml*'
+              - 'phpstan.neon*'
               - 'tests/**'
               - 'database/**'
               - '.github/workflows/**'
@@ -38,6 +39,7 @@ jobs:
               - 'tests/js/**'
               - 'package*.json'
               - 'vitest.config.js'
+              - 'eslint.config.js'
               - '.github/workflows/**'
             app:
               - '**/*.php'
@@ -103,6 +105,35 @@ jobs:
         run: mysql -h 127.0.0.1 -u root ethiohomes_data_base < database/ethiohomes_data_base.sql
       - name: Run PHPUnit
         run: vendor/bin/phpunit
+
+  phpstan:
+    name: PHPStan (level 5)
+    needs: changes
+    if: needs.changes.outputs.php == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mysqli, fileinfo, curl
+          coverage: none
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+  eslint:
+    name: ESLint
+    needs: changes
+    if: needs.changes.outputs.js == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
 
   vitest:
     name: Front-end tests (Vitest)

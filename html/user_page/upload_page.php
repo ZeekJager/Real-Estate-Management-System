@@ -6,7 +6,8 @@
     $user_id = require_login();
     $user = current_user_row($connection);
 
-    $house = null;
+    /** @var array<string, mixed> $house  The listing fields are shared with the edit form. */
+    $house = [];
     member_start($connection, $user, 'upload', 'List a home', 'Add photos and details. Your listing goes live straight away.');
 ?>
             <div style="max-width: 760px;">
