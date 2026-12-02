@@ -8,3 +8,6 @@
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Composer dependencies (installed by `composer install` / the Docker build)
+vendor/

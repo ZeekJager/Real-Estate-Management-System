@@ -49,7 +49,7 @@ The interface is a dark, architectural design with an emerald accent, bold displ
 
 ## Tech stack
 
-- **Backend:** PHP 8.3 (mysqli prepared statements, sessions), PHPMailer (SMTP), Txtlocal (SMS), Chapa (payments)
+- **Backend:** PHP 8.3 (mysqli prepared statements, sessions), PHPMailer via Composer (SMTP), Txtlocal (SMS), Chapa (payments)
 - **Database:** MySQL 8.4 / MariaDB (schema and demo data in [`database/`](database))
 - **Frontend:** server-rendered PHP templates, a single design-system stylesheet ([`css/theme.css`](css/theme.css)), vanilla JS ([`js/ui.js`](js/ui.js)), Chart.js, face-api.js, html5-qrcode, Font Awesome
 - **Tooling:** Docker Compose for local development, GitHub Actions CI (PHP lint + end-to-end smoke test), GitGuardian secret scanning
@@ -95,8 +95,9 @@ Open <http://localhost:8000>. The first start seeds MySQL with demo listings and
 ### With XAMPP
 
 1. Copy the project into `htdocs/` and import `database/ethiohomes_data_base.sql` into a database named `ethiohomes_data_base`. For a database created from an older dump, run the files in `database/migrations/` in order.
-2. Copy `.env.example` to `.env` and fill in the database settings (defaults match XAMPP).
-3. Visit `http://localhost/<folder>/`.
+2. Run `composer install` to fetch PHPMailer.
+3. Copy `.env.example` to `.env` and fill in the database settings (defaults match XAMPP).
+4. Visit `http://localhost/<folder>/`.
 
 PHP 8.2+ is required (`mysqli_execute_query`).
 

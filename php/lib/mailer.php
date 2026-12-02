@@ -1,9 +1,7 @@
 <?php
 /* Outgoing email (SMTP via PHPMailer) and SMS (Txtlocal), configured from the environment. */
 require_once __DIR__ . '/../config.php';
-require_once __DIR__ . '/../sign_up_page/PHPMailer/src/Exception.php';
-require_once __DIR__ . '/../sign_up_page/PHPMailer/src/PHPMailer.php';
-require_once __DIR__ . '/../sign_up_page/PHPMailer/src/SMTP.php';
+require_once __DIR__ . '/../../vendor/autoload.php';
 
 use PHPMailer\PHPMailer\PHPMailer;
 

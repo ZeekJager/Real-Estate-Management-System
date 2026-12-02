@@ -20,6 +20,8 @@ services:
         required: false
     volumes:
       - .:/var/www/html
+      # Keep the Composer dependencies installed in the image.
+      - /var/www/html/vendor
     depends_on:
       db:
         condition: service_healthy
