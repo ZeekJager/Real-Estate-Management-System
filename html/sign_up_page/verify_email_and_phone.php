@@ -3,7 +3,7 @@
     session_start();
     require_once __DIR__ . '/../../php/lib/view.php';
 
-    auth_start('Verify it\'s you', 'Enter the 6-digit codes we sent to your email and phone.', 4, 'house_with_orange_lights.jpeg');
+    auth_start('Verify it\'s you', 'Enter the 6-digit codes we sent to your email and phone.', 4, 'house_with_orange_lights.webp');
     alerts_from_query([
         'invalid_verification_code' => ['error', 'Those codes don\'t match. Check them and try again.'],
     ]);

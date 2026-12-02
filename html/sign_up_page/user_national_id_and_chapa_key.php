@@ -3,7 +3,7 @@
     session_start();
     require_once __DIR__ . '/../../php/lib/view.php';
 
-    auth_start('Verify your identity', 'Your national ID keeps the marketplace trustworthy. Sellers can add a Chapa key to receive payments.', 6, 'house_with_orange_lights.jpeg');
+    auth_start('Verify your identity', 'Your national ID keeps the marketplace trustworthy. Sellers can add a Chapa key to receive payments.', 6, 'house_with_orange_lights.webp');
     alerts_from_query([
         'user_national_id_already_exists' => ['error', 'An account with that national ID already exists.'],
     ]);

@@ -3,7 +3,7 @@
     session_start();
     require_once __DIR__ . '/../../php/lib/view.php';
 
-    auth_start('How can we reach you?', 'We send a verification code to your email and phone.', 3, 'house_with_orange_lights.jpeg');
+    auth_start('How can we reach you?', 'We send a verification code to your email and phone.', 3, 'house_with_orange_lights.webp');
     alerts_from_query([
         'email_already_exists'                    => ['error', 'An account with that email already exists.'],
         'phone_already_exists'                    => ['error', 'An account with that phone number already exists.'],

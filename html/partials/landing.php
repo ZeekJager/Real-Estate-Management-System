@@ -39,7 +39,7 @@ site_header('home', $user);
 <main id="main">
     <section class="hero" aria-labelledby="hero-title">
         <div class="hero__media" aria-hidden="true">
-            <video autoplay muted loop playsinline preload="metadata" poster="<?= e(asset_url('house_with_blue_swimming_pool.jpg')) ?>">
+            <video autoplay muted loop playsinline preload="metadata" poster="<?= e(asset_url('house_with_blue_swimming_pool.webp')) ?>">
                 <source src="<?= e(asset_url('house_with_swimming_pool.mp4')) ?>" type="video/mp4">
             </video>
         </div>
@@ -121,11 +121,11 @@ site_header('home', $user);
 
             <div class="tile-grid" data-stagger>
                 <a class="tile" href="<?= e(app_url('html/explore_page/featured_property_page.php')) ?>">
-                    <img src="<?= e(asset_url('house_with_orange_lights.jpeg')) ?>" alt="Modern house lit at dusk" loading="lazy" width="400" height="533">
+                    <img src="<?= e(asset_url('house_with_orange_lights.webp')) ?>" alt="Modern house lit at dusk" loading="lazy" width="400" height="533">
                     <span class="tile__label">Modern residences <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
                 </a>
                 <a class="tile" href="<?= e(app_url('html/rent_page.php')) ?>">
-                    <img src="<?= e(asset_url('house_with_blue_swimming_pool.jpg')) ?>" alt="House with a swimming pool" loading="lazy" width="400" height="533">
+                    <img src="<?= e(asset_url('house_with_blue_swimming_pool.webp')) ?>" alt="House with a swimming pool" loading="lazy" width="400" height="533">
                     <span class="tile__label">Homes for rent <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
                 </a>
                 <a class="tile" href="<?= e(app_url('html/explore_page/latest_property_page.php')) ?>">

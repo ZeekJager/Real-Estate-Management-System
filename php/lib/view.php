@@ -262,14 +262,14 @@ const SIGN_UP_STEPS = 8;
  * Opens the split-screen auth layout (photo left, form card right).
  * $step is the sign-up step number (1-8) or null for pages outside the flow.
  */
-function auth_start(string $title, string $subtitle, ?int $step = null, string $image = 'house_with_orange_lights.jpeg', string $eyebrow = ''): void
+function auth_start(string $title, string $subtitle, ?int $step = null, string $image = 'house_with_orange_lights.webp', string $eyebrow = ''): void
 {
     page_head($title);
     site_header('', null, true);
     ?>
     <main id="main" class="auth">
         <div class="auth__visual" aria-hidden="true">
-            <img src="<?= e(asset_url($image)) ?>" alt="">
+            <img src="<?= e(asset_url($image)) ?>" alt="" width="1920" height="1080" fetchpriority="high">
             <div class="auth__quote">
                 <span class="eyebrow">EthioHomes</span>
                 <p class="display display--md" style="margin-top: 14px;">Find the place<br>that feels <span class="accent">right.</span></p>
