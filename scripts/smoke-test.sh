@@ -52,6 +52,11 @@ check "php/sign_up_page/PHPMailer/get_oauth_token.php" "403|404"
 loc=$(post "php/user_page/delete_buy_house.php?house_id=40")
 if [[ "$loc" == *log_in_page.php ]]; then pass "handlers require login"; else flunk "visitor handler -> $loc"; fi
 
+loc=$(post "php/home_page/subscriber_recording.php" --data-urlencode "email=smoke-$(date +%s)@example.com" --data-urlencode "subscribe=")
+if [[ "$loc" == *subscribed* ]]; then pass "newsletter sign-up"; else flunk "newsletter sign-up -> $loc"; fi
+loc=$(post "php/sign_up_page/user_ip_address_and_location.php" --data-urlencode "next_4=")
+if [[ "$loc" == *user_national_id_and_chapa_key.php ]]; then pass "sign-up location step"; else flunk "sign-up location step -> $loc"; fi
+
 echo "== SQL injection in the login form is rejected"
 loc=$(post "php/log_in_page/log_in_page.php" --data-urlencode "user_name=' OR '1'='1' -- " --data-urlencode "user_password=x" --data-urlencode "log_in=")
 if [[ "$loc" == *invalid_inputs* ]]; then pass "injection rejected"; else flunk "injection login -> $loc"; fi

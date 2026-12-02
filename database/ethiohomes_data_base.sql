@@ -43,7 +43,8 @@ CREATE TABLE `chat_table` (
 CREATE TABLE `house_rating_table` (
   `id` int(10) NOT NULL,
   `from_user_id` int(10) NOT NULL,
-  `house_id` int(10) NOT NULL
+  `house_id` int(10) NOT NULL,
+  `rating` tinyint(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -267,7 +268,8 @@ ALTER TABLE `chat_table`
 ALTER TABLE `house_rating_table`
   ADD PRIMARY KEY (`id`),
   ADD KEY `house_id` (`house_id`),
-  ADD KEY `from_user_id` (`from_user_id`);
+  ADD KEY `from_user_id` (`from_user_id`),
+  ADD UNIQUE KEY `one_rating_per_member` (`from_user_id`, `house_id`);
 
 --
 -- Indexes for table `house_review`
@@ -301,7 +303,8 @@ ALTER TABLE `post_like_table`
   ADD PRIMARY KEY (`id`),
   ADD KEY `post_id` (`post_id`),
   ADD KEY `from_user_id` (`from_user_id`),
-  ADD KEY `to_user_id` (`to_user_id`);
+  ADD KEY `to_user_id` (`to_user_id`),
+  ADD UNIQUE KEY `one_like_per_member` (`post_id`, `from_user_id`);
 
 --
 -- Indexes for table `post_table`
@@ -335,7 +338,8 @@ ALTER TABLE `transaction_table`
 ALTER TABLE `user_report_table`
   ADD PRIMARY KEY (`id`),
   ADD KEY `from_user_id` (`from_user_id`),
-  ADD KEY `to_user_id` (`to_user_id`);
+  ADD KEY `to_user_id` (`to_user_id`),
+  ADD UNIQUE KEY `one_report_per_member` (`from_user_id`, `to_user_id`);
 
 --
 -- Indexes for table `user_table`
