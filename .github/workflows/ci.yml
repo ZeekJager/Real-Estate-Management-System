@@ -18,6 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       php: ${{ steps.filter.outputs.php }}
+      js: ${{ steps.filter.outputs.js }}
       app: ${{ steps.filter.outputs.app }}
     steps:
       - uses: actions/checkout@v4
@@ -30,6 +31,13 @@ jobs:
               - 'composer.*'
               - 'phpunit.xml*'
               - 'tests/**'
+              - 'database/**'
+              - '.github/workflows/**'
+            js:
+              - 'js/**'
+              - 'tests/js/**'
+              - 'package*.json'
+              - 'vitest.config.js'
               - '.github/workflows/**'
             app:
               - '**/*.php'
@@ -57,9 +65,58 @@ jobs:
           coverage: none
       - name: php -l on application code
         run: |
-          find . -name '*.php' \
-            -not -path './vendor/*' -not -path '*/PHPMailer/*' -not -path '*/sign_up_page/vendor/*' \
+          find . -name '*.php' -not -path './vendor/*' -not -path './node_modules/*' \
             -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+
+  phpunit:
+    name: PHPUnit (unit + MySQL integration)
+    needs: changes
+    if: needs.changes.outputs.php == 'true'
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: ethiohomes_data_base
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: ''
+      DB_NAME: ethiohomes_data_base
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mysqli, fileinfo, curl
+          coverage: none
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Load schema and demo data
+        run: mysql -h 127.0.0.1 -u root ethiohomes_data_base < database/ethiohomes_data_base.sql
+      - name: Run PHPUnit
+        run: vendor/bin/phpunit
+
+  vitest:
+    name: Front-end tests (Vitest)
+    needs: changes
+    if: needs.changes.outputs.js == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
 
   smoke:
     name: Docker smoke test

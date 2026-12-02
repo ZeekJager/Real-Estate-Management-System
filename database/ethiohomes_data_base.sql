@@ -222,7 +222,7 @@ CREATE TABLE `user_table` (
   `user_phone` varchar(20) NOT NULL,
   `user_address` varchar(100) NOT NULL,
   `user_national_id` varchar(30) NOT NULL,
-  `user_chapa_api_key` varchar(100) NOT NULL DEFAULT '',
+  `user_chapa_api_key` varchar(100) DEFAULT NULL,
   `user_online` tinyint(1) NOT NULL DEFAULT 0,
   `house_sold` int(10) NOT NULL DEFAULT 0,
   `house_rented` int(10) NOT NULL DEFAULT 0,
