@@ -1576,6 +1576,15 @@ body.nav-open .menu-toggle i::before {
     transition: background 0.3s, color 0.3s, transform 0.3s var(--ease);
 }
 
+button.sidebar__link {
+    width: 100%;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
 .sidebar__link i {
     width: 20px;
     text-align: center;

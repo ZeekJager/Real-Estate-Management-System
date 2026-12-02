@@ -17,7 +17,7 @@
         alert('info', 'Demo mode: ' . implode(', ', $parts) . '.');
     }
 ?>
-                <form class="form-grid" action="../../php/sign_up_page/verify_email_and_phone.php" method="post">
+                <form class="form-grid" action="../../php/sign_up_page/verify_email_and_phone.php" method="post"><?= csrf_field() ?>
                     <div class="field">
                         <label for="email_code">Email code</label>
                         <input id="email_code" type="text" name="email_code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus>

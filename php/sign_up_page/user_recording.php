@@ -1,6 +1,7 @@
 <?php
     include ("../connection.php");
     session_start();
+    verify_csrf();
 
     // Every earlier step must have been completed in this session,
     // including email and phone verification.

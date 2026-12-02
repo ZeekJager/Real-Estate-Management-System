@@ -1,4 +1,6 @@
 <?php
+    session_start();
+    verify_csrf();
     include ("../connection.php");
 
 

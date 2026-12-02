@@ -75,7 +75,7 @@
                     <?php endforeach; ?>
                     <?php if (!$messages): ?><p class="muted" style="margin: auto;">Say hello to <?= e($partner['user_name']) ?>.</p><?php endif; ?>
                 </div>
-                <form class="chat__form" action="<?= e(app_url('php/view_page/chat_message_recording.php?to_user_id=' . (int) $partner['user_id'])) ?>" method="post">
+                <form class="chat__form" action="<?= e(app_url('php/view_page/chat_message_recording.php?to_user_id=' . (int) $partner['user_id'])) ?>" method="post"><?= csrf_field() ?>
                     <label class="sr-only" for="message">Message</label>
                     <input class="input" id="message" type="text" name="message" maxlength="1000" placeholder="Write a message…" autocomplete="off" required autofocus>
                     <button class="btn btn--plain" type="submit" name="send">Send</button>

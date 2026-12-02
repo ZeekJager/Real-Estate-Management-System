@@ -143,7 +143,7 @@ function site_footer(): void
                         <span class="brand__tag">Estates</span>
                     </a>
                     <p class="muted" style="margin-top: 16px; max-width: 34ch;">A place to find your home: buy, rent or list properties across Ethiopia.</p>
-                    <form class="subscribe" action="<?= e(app_url('php/home_page/subscriber_recording.php')) ?>" method="post">
+                    <form class="subscribe" action="<?= e(app_url('php/home_page/subscriber_recording.php')) ?>" method="post"><?= csrf_field() ?>
                         <label class="sr-only" for="footer-email">Email address</label>
                         <input class="input" id="footer-email" type="email" name="email" placeholder="Your email" required autocomplete="email">
                         <button class="btn btn--sm btn--plain" type="submit" name="subscribe">Subscribe</button>
@@ -343,7 +343,7 @@ function member_start(mysqli $connection, array $user, string $active, string $t
             </nav>
             <div class="sidebar__foot stack">
                 <a class="sidebar__link" href="<?= e(app_url('html/home_page.php')) ?>"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to site</a>
-                <a class="sidebar__link" href="<?= e(app_url('php/user_page/log_out.php')) ?>"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Log out</a>
+                <form method="post" action="<?= e(app_url('php/user_page/log_out.php')) ?>"><?= csrf_field() ?><button class="sidebar__link" type="submit"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Log out</button></form>
                 <div class="person" style="padding: 12px 6px 0; border-top: 1px solid var(--line);">
                     <img src="<?= e(upload_url($user['user_image'] ?? '', 'user_profile_icon.png')) ?>" alt="" width="56" height="56" style="width: 40px; height: 40px;">
                     <div style="min-width: 0;">

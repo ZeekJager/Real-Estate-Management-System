@@ -66,9 +66,7 @@
                 </div>
                 <div class="reel__actions">
                     <?php if ($user): ?>
-                        <a class="icon-btn" href="<?= e(app_url('php/post_page/' . ($liked ? 'remove_like_recording.php' : 'like_recording.php') . '?to_user_id=' . (int) $post['user_id'])) ?>" aria-label="<?= $liked ? 'Unlike' : 'Like' ?>" aria-pressed="<?= $liked ? 'true' : 'false' ?>" style="<?= $liked ? 'background: var(--accent); color: var(--accent-ink); border-color: var(--accent);' : '' ?>">
-                            <i class="fa-<?= $liked ? 'solid' : 'regular' ?> fa-heart" aria-hidden="true"></i>
-                        </a>
+                        <form method="post" action="<?= e(app_url('php/post_page/' . ($liked ? 'remove_like_recording.php' : 'like_recording.php') . '?to_user_id=' . (int) $post['user_id'])) ?>"><?= csrf_field() ?><button class="icon-btn" type="submit" aria-label="<?= $liked ? 'Unlike' : 'Like' ?>" aria-pressed="<?= $liked ? 'true' : 'false' ?>" style="<?= $liked ? 'background: var(--accent); color: var(--accent-ink); border-color: var(--accent);' : '' ?>"><i class="fa-<?= $liked ? 'solid' : 'regular' ?> fa-heart" aria-hidden="true"></i></button></form>
                     <?php else: ?>
                         <a class="icon-btn" href="<?= e(app_url('html/log_in_page.php')) ?>" aria-label="Log in to like"><i class="fa-regular fa-heart" aria-hidden="true"></i></a>
                     <?php endif; ?>
@@ -79,7 +77,7 @@
             </div>
 
             <aside class="stack" style="align-content: start;">
-                <form class="row" action="<?= e(app_url('php/post_page/search.php')) ?>" method="post" role="search" style="flex-wrap: nowrap;">
+                <form class="row" action="<?= e(app_url('php/post_page/search.php')) ?>" method="post" role="search" style="flex-wrap: nowrap;"><?= csrf_field() ?>
                     <label class="sr-only" for="video_search">Search video tours</label>
                     <input class="input" id="video_search" type="search" name="search_input" placeholder="Search video tours">
                     <button class="icon-btn" type="submit" name="search_button" aria-label="Search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
@@ -106,7 +104,7 @@
                         <?php endif; ?>
                     </div>
                     <?php if ($user): ?>
-                        <form class="row" style="margin-top: 14px; flex-wrap: nowrap;" action="<?= e(app_url('php/post_page/comment_recording.php?to_user_id=' . (int) $post['user_id'])) ?>" method="post">
+                        <form class="row" style="margin-top: 14px; flex-wrap: nowrap;" action="<?= e(app_url('php/post_page/comment_recording.php?to_user_id=' . (int) $post['user_id'])) ?>" method="post"><?= csrf_field() ?>
                             <label class="sr-only" for="comment">Add a comment</label>
                             <input class="input" id="comment" type="text" name="comment" maxlength="1000" placeholder="Add a comment…" required>
                             <button class="btn btn--sm btn--plain" type="submit" name="send">Send</button>

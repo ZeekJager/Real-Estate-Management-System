@@ -9,7 +9,7 @@
         'invalid_inputs'  => ['error', 'Invalid user name or password.'],
     ]);
 ?>
-                <form class="form-grid" action="../php/log_in_page/log_in_page.php" method="post">
+                <form class="form-grid" action="../php/log_in_page/log_in_page.php" method="post"><?= csrf_field() ?>
                     <div class="field">
                         <label for="user_name">User name</label>
                         <div class="input-icon">

@@ -1,5 +1,7 @@
 <?php
     require_once __DIR__ . '/../lib/mailer.php';
+    session_start();
+    verify_csrf();
 
     use PHPMailer\PHPMailer\Exception;
 

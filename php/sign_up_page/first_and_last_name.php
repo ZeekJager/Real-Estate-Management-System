@@ -1,6 +1,7 @@
 <?php
     include ("../connection.php");
     session_start();
+    verify_csrf();
     
 
     if(isset($_POST['next_1'])){

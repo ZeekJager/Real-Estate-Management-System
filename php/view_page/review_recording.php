@@ -1,6 +1,7 @@
 <?php
     include ("../connection.php");
     session_start();
+    verify_csrf();
     require_once __DIR__ . '/../lib/auth.php';
     $from_user_id = require_login();
 

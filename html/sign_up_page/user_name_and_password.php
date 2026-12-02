@@ -9,7 +9,7 @@
         'password_length_too_short' => ['error', 'Your password needs at least 8 characters.'],
     ]);
 ?>
-                <form class="form-grid" action="../../php/sign_up_page/user_name_and_password.php" method="post">
+                <form class="form-grid" action="../../php/sign_up_page/user_name_and_password.php" method="post"><?= csrf_field() ?>
                     <div class="field">
                         <label for="user_name">User name</label>
                         <input id="user_name" type="text" name="user_name" autocomplete="username" required autofocus>
