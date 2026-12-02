@@ -1,0 +1,17 @@
+parameters:
+    level: 5
+    paths:
+        - php
+        - html
+        - tests
+    excludePaths:
+        - vendor
+    ignoreErrors:
+        # Pages are plain PHP scripts: $connection comes from the included
+        # php/connection.php and partials receive $listing/$user from the page
+        # that includes them, which PHPStan cannot see across include().
+        -
+            message: '#^Variable \$(connection|listing|user) might not be defined\.$#'
+            paths:
+                - php/*
+                - html/*

@@ -12,7 +12,7 @@ function verify_user_password(mysqli $connection, array $user, string $password)
     $stored = (string) $user['user_password'];
     $info = password_get_info($stored);
 
-    if ($info['algo'] === null || $info['algo'] === 0) {
+    if ($info['algo'] === null) {
         if (!hash_equals($stored, $password)) {
             return false;
         }
@@ -56,7 +56,7 @@ function log_user_out(): void
             'domain'   => $params['domain'],
             'secure'   => $params['secure'],
             'httponly' => $params['httponly'],
-            'samesite' => $params['samesite'] ?: 'Lax',
+            'samesite' => $params['samesite'],
         ]);
     }
     session_destroy();
