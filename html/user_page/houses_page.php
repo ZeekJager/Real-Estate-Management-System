@@ -51,7 +51,7 @@
                                     </td>
                                     <td><span class="chip<?= $kind === 'buy' ? ' chip--accent' : '' ?>"><?= $kind === 'buy' ? 'Sale' : 'Rent' ?></span></td>
                                     <td><?= e(format_price($house['house_price'])) ?></td>
-                                    <td><i class="fa-solid fa-star" style="color: #f5c451;" aria-hidden="true"></i> <?= e(number_format((float) $house['house_rating'], 1)) ?></td>
+                                    <td><i class="fa-solid fa-star" style="color: var(--oak);" aria-hidden="true"></i> <?= e(number_format((float) $house['house_rating'], 1)) ?></td>
                                     <td class="muted"><?= e($house['date']) ?></td>
                                     <td>
                                         <div class="row" style="justify-content: flex-end; flex-wrap: nowrap;">

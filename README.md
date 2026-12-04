@@ -18,7 +18,7 @@
 
 EthioHomes is a real estate web application built with plain PHP, MySQL and vanilla JavaScript, with no framework. Visitors explore listings with search and filters; members list homes for sale or rent, upload video walkthroughs, review and rate properties, message owners and pay through [Chapa](https://chapa.co), Ethiopia's payment gateway. Sign-up includes email and SMS verification, a national-ID QR scan and a live face check.
 
-The interface is a dark, architectural design with an emerald accent, bold display type and motion throughout: line-by-line hero reveals, scroll-triggered fades, hover zooms, a marquee and animated counters. All motion respects `prefers-reduced-motion`.
+The interface follows Swedish design: light linen and oat surfaces, warm charcoal type, a muted sage accent with oak and clay details, generous whitespace and calm, sentence-case headings (Manrope and Inter). Motion stays subtle: line-by-line hero reveals, scroll-triggered fades, hover lifts, a slow marquee and animated counters, and it all respects `prefers-reduced-motion`. Every text colour meets WCAG AA contrast.
 
 ## Features
 
