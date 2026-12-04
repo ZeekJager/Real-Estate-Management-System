@@ -93,7 +93,7 @@
                             datasets: [{
                                 label: "Homes",
                                 data: Object.values(data),
-                                backgroundColor: ["#2fd29a", "#1fa57a", "#d9c7a3", "#5b7a99"],
+                                backgroundColor: ["#4a6652", "#8aa48f", "#a9764f", "#d8c8b4"],
                                 borderRadius: 10,
                                 maxBarThickness: 56,
                             }],
@@ -102,7 +102,7 @@
                             maintainAspectRatio: false,
                             plugins: { legend: { display: false } },
                             scales: {
-                                y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "rgba(255,255,255,.06)" } },
+                                y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "rgba(43,42,39,.08)" } },
                                 x: { grid: { display: false } },
                             },
                         },

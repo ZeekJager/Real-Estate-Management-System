@@ -36,9 +36,9 @@ function verify_csrf(): void
         http_response_code($_SERVER['REQUEST_METHOD'] === 'POST' ? 403 : 405);
         header('Content-Type: text/html; charset=utf-8');
         echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Request blocked</title></head>'
-           . '<body style="font-family: system-ui, sans-serif; background: #070b12; color: #eef2f6; display: grid; place-items: center; min-height: 100vh; margin: 0;">'
+           . '<body style="font-family: system-ui, sans-serif; background: #f6f3ee; color: #2b2a27; display: grid; place-items: center; min-height: 100vh; margin: 0;">'
            . '<div style="text-align: center;"><h1>Your session expired</h1><p>Please go back, refresh the page and try again.</p>'
-           . '<p><a style="color: #2fd29a;" href="javascript:history.back()">Go back</a></p></div></body></html>';
+           . '<p><a style="color: #4a6652;" href="javascript:history.back()">Go back</a></p></div></body></html>';
         exit;
     }
 }
